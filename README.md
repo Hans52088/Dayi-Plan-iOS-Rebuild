@@ -10,7 +10,7 @@
 
 ## 安裝到元書
 
-1. 從 [GitHub Releases](https://github.com/Hans52088/Dayi-Plan-iOS-Rebuild/releases) 下載 `Dayi-Plan-iOS-Rebuild.zip`，存到 iPhone 的「檔案」App。私人儲存庫請先在 GitHub 登入後下載。
+1. 登入 GitHub，開啟 [Dayi-Plan-iOS-Rebuild.zip](install/Dayi-Plan-iOS-Rebuild.zip)，按下載圖示將 ZIP 存到 iPhone 的「檔案」App。
 2. 開啟元書的「輸入方案」，從右上角 `⋯` 選「匯入方案」，選擇 ZIP。
 3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild`，再啟用你要使用的「大易四碼」方案。
 4. 在備忘錄試打 `ant` 和 `lbg`。測試完可透過「方案目錄切換」回到舊方案。
