@@ -1,0 +1,18 @@
+__include: dayi_rebuild:/
+schema:
+  schema_id: dayi_rebuild_prediction
+  name: 大易四碼・聯想字
+  version: "0.1.0"
+  description: 送出文字後，以 librime-predict 列出後續候選。
+
+__patch:
+  'switches/@next':
+    name: prediction
+    reset: 1
+    states: [ 關閉聯想, 開啟聯想 ]
+  'engine/processors/@before 1': predictor
+  'engine/translators/@before 0': predict_translator
+
+predictor:
+  db: predict.db
+  max_iterations: 1

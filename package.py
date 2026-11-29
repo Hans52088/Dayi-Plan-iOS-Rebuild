@@ -1,0 +1,34 @@
+"""Build the ZIP that 元書 imports from the iOS Files app."""
+
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+ROOT = Path(__file__).resolve().parent
+SCHEME_DIR = ROOT / "Dayi-Plan-iOS-Rebuild"
+SCHEME_FILES = (
+    "default.custom.yaml",
+    "dayi_rebuild.yaml",
+    "dayi_rebuild.dict.yaml",
+    "dayi_rebuild_basic.schema.yaml",
+    "dayi_rebuild_continuous.schema.yaml",
+    "dayi_rebuild_prediction.schema.yaml",
+    "predict.db",
+)
+
+
+def main():
+    for name in SCHEME_FILES:
+        if not (SCHEME_DIR / name).is_file():
+            raise FileNotFoundError(SCHEME_DIR / name)
+
+    destination = ROOT / "dist" / f"{SCHEME_DIR.name}.zip"
+    destination.parent.mkdir(exist_ok=True)
+    with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
+        for name in SCHEME_FILES:
+            archive.write(SCHEME_DIR / name, f"{SCHEME_DIR.name}/{name}")
+    print(destination)
+
+
+if __name__ == "__main__":
+    main()
