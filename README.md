@@ -22,6 +22,11 @@
 
 如果匯入後看不到方案，先確認選取的目錄直層有 `default.custom.yaml` 和 `*.schema.yaml`，再重新部署。選了聯想模式卻沒有候選時，可先改用基本模式確認字根輸入。 [元書官方方案匯入說明](https://ihsiao.com/apps/hamster/v3/docs/guides/schema/) · [元書更新日誌](https://ihsiao.com/apps/hamster/v3/docs/logs/)
 
+## 大易鍵盤配置工作室
+
+- [下載 keyboard_config_studio.html](web/keyboard-studio/keyboard_config_studio.html)
+- [操作與匯入說明](web/keyboard-studio/README.md)
+
 ## 和舊版的差異
 
 - 新版使用獨立目錄與方案 ID，可在元書的方案目錄選單切回原版。新版的自造詞從空白資料庫開始。
