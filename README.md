@@ -24,8 +24,10 @@
 
 ## 大易鍵盤配置工作室
 
-- [下載 keyboard_config_studio.html](web/keyboard-studio/keyboard_config_studio.html)
-- [操作與匯入說明](web/keyboard-studio/README.md)
+- [開啟線上鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/)
+- [閱讀操作與匯入說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
+
+這兩頁是私人網頁。若出現登入提示，請使用部署網站的 ChatGPT 帳號登入。
 
 ## 和舊版的差異
 
