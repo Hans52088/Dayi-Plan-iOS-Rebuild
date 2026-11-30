@@ -27,7 +27,7 @@
 - [開啟線上鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/)
 - [閱讀操作與匯入說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
 
-這兩頁是私人網頁。若出現登入提示，請使用部署網站的 ChatGPT 帳號登入。
+工作室和操作說明可公開使用，無需登入。每位使用者可在自己的瀏覽器編輯鍵盤配置，再匯出元書皮膚。
 
 ## 和舊版的差異
 
