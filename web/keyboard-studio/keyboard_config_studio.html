@@ -6,7 +6,8 @@
 <meta name="description" content="編排元書大易鍵盤、手勢和工具列，匯出可匯入元書的皮膚。">
 <title>大易鍵盤配置工作室</title>
 <style>
-:root { color-scheme: dark; --base:#0e141c; --panel:#151e29; --raised:#1e2a38; --line:#314153; --text:#eef3f7; --muted:#a6b5c6; --accent:#a4f1d1; --focus:#7fc7ff; --danger:#ffaaaa; font: 16px/1.55 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+:root { color-scheme:light; --base:#eef1f6; --panel:#fff; --raised:#f3f5fa; --line:#d4dce9; --text:#172437; --muted:#50627a; --accent:#075fc8; --focus:#2072d5; --danger:#b12632; font:16px/1.55 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif; }
+:root[data-ui="dark"] { color-scheme:dark; --base:#101722; --panel:#192333; --raised:#222f42; --line:#384b65; --text:#f4f8ff; --muted:#adbed5; --accent:#86b9ff; --focus:#a7cdff; --danger:#ffaaaa; }
 * { box-sizing:border-box; }
 body { margin:0; color:var(--text); background:var(--base); }
 button, input, select { font:inherit; min-width:0; }
@@ -14,7 +15,7 @@ button, input, select { border:1px solid var(--line); border-radius:8px; color:v
 button { cursor:pointer; padding:.42rem .78rem; }
 button:hover:not(:disabled) { border-color:var(--accent); }
 button:disabled { opacity:.4; cursor:default; }
-button.primary { background:var(--accent); color:#092c23; border-color:transparent; font-weight:750; }
+button.primary { background:var(--accent); color:var(--panel); border-color:transparent; font-weight:750; }
 button.danger { color:var(--danger); }
 button[aria-pressed="true"], button[aria-selected="true"] { border-color:var(--accent); color:var(--accent); }
 :focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
@@ -23,21 +24,41 @@ input[type=color] { min-height:2.35rem; padding:.17rem; cursor:pointer; }
 input[type=checkbox] { width:auto; accent-color:var(--accent); }
 a { color:var(--accent); }
 h1, h2, h3, p { margin:0; }
-h1 { font-size:clamp(1.65rem,4vw,2.65rem); line-height:1.15; letter-spacing:-.035em; }
+h1 { font-size:clamp(1.2rem,3vw,1.55rem); line-height:1.25; letter-spacing:-.025em; }
 h2 { font-size:1.1rem; }
 h3 { font-size:1rem; }
 small, .note { color:var(--muted); font-size:.875rem; }
-header { padding:2.1rem 0 1.5rem; border-bottom:1px solid var(--line); }
+header { position:sticky; top:0; z-index:2; padding:.9rem 0; background:var(--panel); border-bottom:1px solid var(--line); }
 .wrap { width:min(1180px, calc(100% - 2rem)); margin-inline:auto; }
 .top, .panel-head, .button-row, .row-control { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
 .top, .panel-head { justify-content:space-between; }
 .subtitle { margin-top:.5rem; color:var(--muted); }
-main { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr); align-items:start; gap:1rem; margin-block:1.2rem; }
+main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:1rem; margin-block:1rem; }
+main[data-pane="key"] aside { grid-column:1; grid-row:1; }
+main[data-pane="key"] .preview-panel { grid-column:2; grid-row:1; }
+.preview-panel { position:sticky; top:5.3rem; }
+.project-bar { margin-top:.85rem; padding:.75rem 1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
+.preview-settings { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.55rem; margin-bottom:.65rem; }
+.preview-settings .button-row { flex-wrap:nowrap; }
+.skin-preview[data-landscape="true"] .keys button { min-height:34px; }
+.row-picker { display:flex; gap:.35rem; flex-wrap:wrap; }
+.row-picker button { padding:.2rem .5rem; min-width:2rem; }
+.tool-icon { display:inline-grid; place-items:center; vertical-align:middle; width:1.5em; height:1.5em; margin-inline-end:.35em; border:1px solid currentColor; border-radius:.32em; color:inherit; line-height:1; }
+.preview-row.tools .tool-icon { margin:0; font-size:1.13em; }
+.preset-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(7.4rem,1fr)); gap:.4rem; margin-top:.6rem; }
+.preset-grid button { text-align:left; font-size:.875rem; min-height:2.45rem; }
+details summary { cursor:pointer; font-weight:650; }
+.editor-config { display:grid; gap:.65rem; padding-top:.7rem; border-top:1px solid var(--line); }
+.editor-config[open] summary { margin-bottom:.6rem; }
+.editor-config label { margin-bottom:.55rem; }
+.skin-preview .keys button { box-shadow:0 1px 1px #0005; }
+
 .panel { border:1px solid var(--line); border-radius:14px; background:var(--panel); min-width:0; }
 .panel-head, .panel-body, .tabs { padding:1rem; }
 .panel-head { border-bottom:1px solid var(--line); }
-.tabs { display:flex; gap:.5rem; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-.tabs button { flex:1; white-space:nowrap; }
+.tabs { display:flex; gap:.25rem; justify-content:center; flex-wrap:wrap; margin-top:.75rem; }
+.tabs button { white-space:nowrap; font-weight:650; padding:.42rem .85rem; }
+.tabs button[aria-selected="true"] { background:var(--panel); box-shadow:0 1px 3px #243a5b22; }
 .skin-preview { --skin-bg:#18262c; --skin-ink:#fff; padding:.45rem; border-radius:10px; background:var(--skin-bg); color:var(--skin-ink); min-width:0; }
 .preview-row { display:flex; gap:4px; margin-bottom:4px; }
 .preview-row:last-child { margin-bottom:0; }
@@ -68,38 +89,56 @@ aside .panel-body { display:grid; gap:.9rem; }
 .coverage { margin-top:.65rem; font-size:.875rem; color:var(--muted); }
 footer { border-top:1px solid var(--line); padding:1rem 0 2rem; display:flex; gap:1rem; flex-wrap:wrap; }
 [hidden] { display:none !important; }
-@media(max-width:760px) { main { grid-template-columns:1fr; } header { padding-top:1.33rem; } .top { align-items:flex-start; gap:1rem; } }
+@media(max-width:760px) {
+  header,.preview-panel { position:static; }
+  main, main[data-pane="key"] { grid-template-columns:1fr; }
+  main[data-pane="key"] .preview-panel { grid-column:1; grid-row:1; }
+  main[data-pane="key"] aside { grid-column:1; grid-row:2; }
+  .top { align-items:flex-start; }
+}
+@media(max-width:480px) { .preview-settings { grid-template-columns:1fr; } .tabs button { padding-inline:.55rem; } }
 @media(max-width:390px) { .wrap { width:calc(100% - 1rem); } .panel-body,.panel-head,.tabs { padding:.7rem; } .preview-row { gap:2px; } }
 </style>
 </head>
 <body>
 <header><div class="wrap top">
-  <div><h1>大易鍵盤配置工作室</h1><p class="subtitle">排列大易字根，設定手勢與工具列，下載元書皮膚。</p></div>
+  <h1>大易鍵盤配置工作室</h1>
+  <button id="ui-theme" aria-pressed="false">深色介面</button>
+</div></header>
+<div class="wrap tabs" role="tablist" aria-label="編輯區">
+  <button role="tab" id="tab-key" aria-selected="true" aria-controls="inspector">佈局與配色</button>
+  <button role="tab" id="tab-gesture" aria-selected="false" aria-controls="inspector" tabindex="-1">上下滑與長按</button>
+  <button role="tab" id="tab-tools" aria-selected="false" aria-controls="inspector" tabindex="-1">工具列設定</button>
+</div>
+<div class="wrap panel project-bar">
+  <p class="note">自訂大易字根、手勢與工具列，匯出元書皮膚。</p>
   <div class="button-row"><button id="load-project">開啟專案</button><button id="save-project">儲存專案</button><button id="export" class="primary">下載 .cskin</button></div>
   <input type="file" id="project-file" accept=".json,application/json" hidden>
-</div></header>
-<main class="wrap">
-  <section class="panel" aria-labelledby="preview-title">
-    <div class="panel-head"><div><h2 id="preview-title">鍵盤預覽</h2><small>點選按鍵編輯，拖曳可換位置。</small></div>
-      <div class="button-row" aria-label="預覽外觀"><button id="light" aria-pressed="false">淺色</button><button id="dark" aria-pressed="true">深色</button></div>
-    </div>
+</div>
+<main class="wrap" data-pane="key">
+  <section class="panel preview-panel" aria-labelledby="preview-title">
+    <div class="panel-head"><div><h2 id="preview-title">鍵盤預覽</h2><small>點選按鍵編輯，拖曳可換位置。</small></div></div>
     <div class="panel-body">
-      <div id="preview" class="skin-preview" aria-label="鍵盤按鍵與工具列"></div>
-      <div class="row-control">
-        <label for="row-select">編輯列</label><select id="row-select"></select>
-        <button id="add-key">新增按鍵</button><button id="add-row">新增列</button><button id="delete-row" class="danger">刪除空列</button>
+      <div class="preview-settings">
+        <select id="preview-mode" aria-label="預覽佈局">
+          <option value="dayi-portrait">直向中文</option>
+          <option value="dayi-landscape">橫向中文</option>
+          <option value="english-portrait">直向英文</option>
+          <option value="english-landscape">橫向英文</option>
+        </select>
+        <div class="button-row" aria-label="皮膚預覽配色"><button id="light" aria-pressed="true">日間配色</button><button id="dark" aria-pressed="false">夜間配色</button></div>
       </div>
+      <div id="preview" class="skin-preview" aria-label="鍵盤按鍵與工具列"></div>
       <p class="coverage" id="coverage"></p>
       <p class="note" id="status" role="status"></p>
     </div>
   </section>
   <aside class="panel" aria-label="皮膚設定">
-    <div class="tabs" role="tablist" aria-label="編輯區">
-      <button role="tab" id="tab-key" aria-selected="true" aria-controls="inspector">按鍵</button>
-      <button role="tab" id="tab-tools" aria-selected="false" aria-controls="inspector" tabindex="-1">工具列</button>
-      <button role="tab" id="tab-style" aria-selected="false" aria-controls="inspector" tabindex="-1">配色</button>
-    </div>
     <div class="panel-body" id="inspector" role="tabpanel" aria-labelledby="tab-key"></div>
+    <div class="panel-body row-control" id="row-controls">
+      <label for="row-select">編輯列</label><select id="row-select"></select>
+      <button id="add-key">新增按鍵</button><button id="add-row">新增列</button><button id="delete-row" class="danger">刪除空列</button>
+    </div>
   </aside>
 </main>
 <footer class="wrap">
@@ -163,16 +202,42 @@ const BUILTINS = {
   nextKeyboard:"切換 iOS 鍵盤", dismissKeyboard:"收起鍵盤",
   moveCursorBackward:"游標左移", moveCursorForward:"游標右移"
 };
+// The skin uses native SF Symbols. Browser glyphs serve as offline previews.
 const TOOL_PRESETS = [
-  ["常用語", "shortcut", "#showPhraseView"],
-  ["中英", "shortcut", "#中英切换"], ["簡繁", "rimeOption", "simplification"],
-  ["英文", "switchRimeSchema", "easy_en"], ["方案", "shortcut", "#方案切换"],
-  ["剪貼板", "shortcut", "#showPasteboardView"], ["符號列", "shortcut", "#toggleSymbolBar"],
-  ["鍵盤選單", "shortcut", "#keyboardMenu"], ["數字", "keyboardType", "numeric"],
-  ["符號", "keyboardType", "symbolic"], ["表情", "keyboardType", "emojis"],
-  ["復原", "shortcut", "#undo"], ["左移", "standard", "moveCursorBackward"],
-  ["右移", "standard", "moveCursorForward"], ["收起", "standard", "dismissKeyboard"]
+  ["常用語","shortcut","#showPhraseView","heart.square","♡",true],
+  ["中英","shortcut","#中英切换","","英"],
+  ["簡繁","rimeOption","simplification","","簡"],
+  ["英文","switchRimeSchema","easy_en","","EN"],
+  ["方案","shortcut","#方案切换","list.bullet","☷"],
+  ["剪貼板","shortcut","#showPasteboardView","tag.square","◇",true],
+  ["符號列","shortcut","#toggleSymbolBar","number.square","#",true],
+  ["鍵盤選單","shortcut","#keyboardMenu","swirl.circle.righthalf.filled","◉"],
+  ["數字","keyboardType","numeric","numbers.rectangle","123",true],
+  ["符號","keyboardType","symbolic","number.square","#",true],
+  ["表情","keyboardType","emojis","face.smiling","☺"],
+  ["復原","shortcut","#undo","arrow.counterclockwise.circle","↶",true],
+  ["左移","standard","moveCursorBackward","arrow.left.to.line.circle","⇤",true],
+  ["右移","standard","moveCursorForward","arrow.right.to.line.circle","⇥",true],
+  ["收起","standard","dismissKeyboard","chevron.down.circle","⌄",true],
+  ["選取文字","shortcut","#selectText","viewfinder.circle","⌗",true],
+  ["複製","shortcut","#copy","rectangle.on.rectangle.circle","▣",true],
+  ["剪下","shortcut","#cut","scissors.circle","✂",true],
+  ["貼上","shortcut","#paste","bag.circle","▤",true],
+  ["重做","shortcut","#redo","arrow.clockwise.circle","↷",true],
+  ["左手模式","shortcut","#左手模式","keyboard.onehanded.left","◀",true],
+  ["右手模式","shortcut","#右手模式","keyboard.onehanded.right","▶",true],
+  ["腳本面板","shortcut","#toggleScriptView","command.square","⌘",true],
+  ["命令面板","shortcut","#toggleCommandView","terminal","›_"],
+  ["常用語搜尋","shortcut","#showPhraseSearchView","magnifyingglass.circle","⌕",true],
+  ["剪貼板搜尋","shortcut","#showPasteboardSearchView","doc.text.magnifyingglass","⌕"],
+  ["鍵盤效能","shortcut","#keyboardPerformance","gauge.with.needle","◴",true]
 ];
+const TOOL_ICONS = new Map(TOOL_PRESETS.filter(preset => preset[3]).map(
+  ([label,,,symbol,glyph,filled]) => [symbol,{label,glyph,dark:filled ? symbol+".fill" : symbol}]
+));
+function makeTool([label,type,value,icon]) {
+  return {label,tap:makeAction(type,value),icon:icon || ""};
+}
 const ACTION_NAMES = {
   none:"無動作", character:"字根／字元（交給 Rime）", symbol:"直接輸入文字",
   sendKeys:"Rime 組合按鍵", shortcut:"元書快捷指令", rimeOption:"切換 Rime 選項",
@@ -207,10 +272,7 @@ function defaultProject() {
   find("/").down = makeAction("symbol","／"); find("/").hold = ["／","？","＼"].map(s => makeAction("symbol",s));
   find(";").down = makeAction("character","'");
   rows[4][2].hold = [makeAction("shortcut","#方案切换","切換方案")];
-  const toolbar = [8,1,2,3,0,4,6,14].map(i => {
-    const [label,type,value] = TOOL_PRESETS[i];
-    return {label, tap:makeAction(type,value)};
-  });
+  const toolbar = [8,1,2,3,0,4,6,14].map(i => makeTool(TOOL_PRESETS[i]));
   return {version:1, name:"大易自訂鍵盤", author:"", rows, toolbar, colors:structuredClone(COLORS)};
 }
 function normalizeProject(input) {
@@ -237,7 +299,12 @@ function normalizeProject(input) {
       };
     });
   });
-  project.toolbar = input.toolbar.map(item => ({label:String(item?.label ?? "").slice(0,16), tap:action(item?.tap)}));
+  project.toolbar = input.toolbar.map(item => {
+    const tap = action(item?.tap);
+    const preset = TOOL_PRESETS.find(([,type,value]) => type===tap.type && value===tap.value);
+    const icon = item.icon === undefined ? preset?.[3] || "" : TOOL_ICONS.has(item.icon) ? item.icon : "";
+    return {label:String(item.label ?? "").slice(0,16),tap,icon};
+  });
   for (const theme of THEMES) for (const slot of Object.keys(COLOR_NAMES)) {
     project.colors[theme][slot] = color(input.colors?.[theme]?.[slot], COLORS[theme][slot]);
   }
@@ -322,6 +389,15 @@ function skinLayout(project, theme, landscape, alphabetic) {
   const toolNames = project.toolbar.map((item,index) => {
     const id = "tool"+index;
     smallButton(id,item.label,skinAction(item.tap),"1/"+project.toolbar.length);
+    const icon = TOOL_ICONS.get(item.icon);
+    if (icon) {
+      skin[id+"Label"] = {
+        buttonStyleType:"systemImage",
+        systemImageName:theme==="dark" ? icon.dark : item.icon,
+        normalColor:palette.ink, highlightColor:palette.ink,
+        fontSize:17, fontWeight:"regular"
+      };
+    }
     return id;
   });
   skin.toolbarLayout = toolNames.length ? [hstack(toolNames)] : [];
@@ -446,9 +522,10 @@ function zipFiles(files) {
 function startStudio() {
   const get = id => document.getElementById(id);
   const preview = get("preview"), inspector = get("inspector"), rowSelect = get("row-select");
-  const tabs = ["key","tools","style"];
+  const tabs = ["key","gesture","tools"];
   let project = defaultProject();
-  let theme = "dark", tab = "key", rowIndex = 0, dragged;
+  let theme = "light", tab = "key", rowIndex = 0, dragged;
+  let editorDark = false, previewMode = "dayi-portrait", paletteOpen = true;
   let storageAvailable = true;
   try {
     const saved = localStorage.getItem(STORAGE);
@@ -547,7 +624,7 @@ function startStudio() {
   function selectPreview(item,kind,row,index) {
     if (kind==="key") { key=item; rowIndex=row; }
     else tool=item;
-    pickTab(kind);
+    pickTab(kind==="key" && tab==="gesture" ? "gesture" : kind);
     preview.querySelector(kind==="key" ? ".keys[data-row='"+row+"']" : ".tools")?.children[index]?.focus();
   }
   function drawPreview() {
@@ -556,10 +633,14 @@ function startStudio() {
     preview.style.setProperty("--skin-ink",palette.ink);
     preview.style.setProperty("--tools-bg",palette.tools);
     preview.style.setProperty("--press-bg",palette.press);
+    preview.dataset.landscape = String(previewMode.endsWith("-landscape"));
+    const english = previewMode.startsWith("english-");
     preview.replaceChildren();
     const tools = node("div",undefined,"preview-row tools"+(project.toolbar.length?"":" empty"));
     project.toolbar.forEach((item,i) => {
-      const el = button(item.label || "　",() => selectPreview(item,"tools",0,i));
+      const el = button(undefined,() => selectPreview(item,"tools",0,i));
+      putToolLabel(el,item);
+      el.title = item.label;
       el.setAttribute("aria-label","編輯工具："+(item.label || "空白"));
       el.style.setProperty("--key-bg",palette.tools);
       el.classList.toggle("active",tab==="tools" && item===tool);
@@ -576,7 +657,7 @@ function startStudio() {
         el.setAttribute("aria-label","編輯按鍵："+(item.label || "空白"));
         el.style.setProperty("--key-bg",keyColor(item,project,theme));
         el.style.setProperty("--weight",item.width);
-        el.classList.toggle("active",tab==="key" && item===key);
+        el.classList.toggle("active",tab!=="tools" && item===key);
         if (skinAction(item.up) || skinAction(item.down)) {
           const hints = node("span",undefined,"hints");
           hints.setAttribute("aria-hidden","true");
@@ -584,7 +665,7 @@ function startStudio() {
           el.append(hints);
         }
         el.append(node("span",item.label || "　","label"));
-        if (item.root) el.append(node("span",item.root,"sub"));
+        if (item.root && !english) el.append(node("span",item.root,"sub"));
         bindDrop(el,"key",item,r,i);
         line.append(el);
       });
@@ -631,9 +712,22 @@ function startStudio() {
     }
     const r = project.rows.findIndex(row => row.includes(key)), row=project.rows[r], index=row.indexOf(key);
     inspector.append(node("h2","按鍵設定"),node("small","第 "+(r+1)+" 列，第 "+(index+1)+" 鍵"));
+    if (tab==="gesture") {
+      drawGestureEditor();
+      return;
+    }
+    const rowKeys = node("div",undefined,"row-picker");
+    row.forEach(item => {
+      const itemButton = button(item.label || "空白",() => {key=item; render();});
+      itemButton.setAttribute("aria-pressed",String(item===key));
+      rowKeys.append(itemButton);
+    });
+    inspector.append(rowKeys);
     const entries = node("div",undefined,"key-grid");
     entries.append(
-      field("按鍵文字",key.label,value => {key.label=value;},{maxLength:16}),
+      field("按鍵文字",key.label,value => {
+        key.label=value; rowKeys.children[index].textContent=value || "空白";
+      },{maxLength:16}),
       field("字根標示",key.root,value => {key.root=value;},{maxLength:6}),
       field("相對寬度",String(key.width),value => {key.width=Math.max(.5,Math.min(6,Number(value)||1));},
         {type:"number",min:.5,max:6,step:.05}));
@@ -658,7 +752,10 @@ function startStudio() {
         row.splice(index,1); key=row[index] || row[index-1];
         changed(true);
       },false,"danger"));
-    inspector.append(moves,actionEditor("點按",key.tap),actionEditor("上滑",key.up,true),actionEditor("下滑",key.down,true));
+    inspector.append(moves,actionEditor("點按",key.tap));
+  }
+  function drawGestureEditor() {
+    inspector.append(actionEditor("上滑",key.up,true),actionEditor("下滑",key.down,true));
     const hold = node("div",undefined,"section");
     hold.append(node("h3","長按選單"),node("small","長按後由左至右顯示，最多八項。"));
     key.hold.forEach((item,i) => {
@@ -669,30 +766,57 @@ function startStudio() {
     hold.append(button("新增長按項目",() => {key.hold.push(makeAction("symbol")); changed(true);},key.hold.length>=8));
     inspector.append(hold);
   }
+  function putToolLabel(el,item,alwaysText=false) {
+    const icon = TOOL_ICONS.get(item.icon);
+    if (icon) {
+      const mark = node("span",icon.glyph,"tool-icon");
+      mark.setAttribute("aria-hidden","true");
+      el.append(mark);
+    }
+    if (alwaysText || !icon) el.append(document.createTextNode(item.label || "　"));
+  }
   function drawToolbarEditor() {
-    inspector.append(node("h2","工具列自訂"),
-      node("p","選取項目來改名稱、功能或位置。常用語面板需允許完整取用，並依版本檢查 Pro。","note"));
+    inspector.append(node("h2","工具列設定"),
+      node("p","拖曳或選取項目重新排序。常用語需元書 Pro 和完整取用。","note"));
     const list = node("div",undefined,"tool-grid");
     project.toolbar.forEach((item,i) => {
-      const el = button(item.label || "空白工具",() => { tool=item; render(); });
+      const el = button(undefined,() => { tool=item; render(); });
+      putToolLabel(el,item,true);
       el.setAttribute("aria-pressed",String(item===tool));
-      el.append(node("span"," · "+ACTION_NAMES[item.tap.type]+(item.tap.value ? " "+item.tap.value:"")));
       bindDrop(el,"tools",item,0,i);
       list.append(el);
     });
     inspector.append(list);
-    const choices = [["","選擇工具⋯"],["custom","自訂空白項目"],...TOOL_PRESETS.map(([name],i) => [String(i),name])];
-    const preset = select(choices,"",value => {
-      if (!value || project.toolbar.length>=10) return;
-      const [label,type,arg] = value==="custom" ? ["自訂","none",""] : TOOL_PRESETS[Number(value)];
-      tool={label,tap:makeAction(type,arg)};
-      project.toolbar.push(tool); changed(true);
-    });
-    preset.disabled = project.toolbar.length>=10;
-    inspector.append(labelFor("新增工具（最多十個）",preset));
+    const palette = node("details",undefined,"section");
+    palette.open = paletteOpen;
+    palette.addEventListener("toggle",() => {paletteOpen=palette.open;});
+    palette.append(node("summary","新增工具（"+project.toolbar.length+" / 10）"));
+    const choices = node("div",undefined,"preset-grid");
+    for (const preset of [...TOOL_PRESETS,["自訂按鈕","none","",""]]) {
+      const item = makeTool(preset);
+      const add = button(undefined,() => {
+        if (project.toolbar.length>=10) return;
+        tool=item;
+        project.toolbar.push(tool);
+        changed(true);
+      },project.toolbar.length>=10);
+      add.setAttribute("aria-label","新增 "+item.label);
+      putToolLabel(add,item,true);
+      choices.append(add);
+    }
+    palette.append(choices);
+    inspector.append(palette);
     const index = project.toolbar.indexOf(tool);
     if (index<0) return;
-    inspector.append(field("工具顯示文字",tool.label,value => {tool.label=value;},{maxLength:16}));
+    inspector.append(field("工具名稱",tool.label,value => {
+      tool.label=value;
+      const entry=list.children[index];
+      entry.replaceChildren();
+      putToolLabel(entry,tool,true);
+    },{maxLength:16}));
+    const iconChoices = [["","僅顯示文字"], ...Array.from(TOOL_ICONS,
+      ([id,icon]) => [id,icon.glyph+" "+icon.label])];
+    inspector.append(labelFor("工具圖示",select(iconChoices,tool.icon,value => {tool.icon=value; changed(true);})));
     const moves = node("div",undefined,"button-row");
     moves.append(
       button("前移",() => moveTool(tool,index-1),index===0),
@@ -704,15 +828,16 @@ function startStudio() {
     inspector.append(moves,actionEditor("工具動作",tool.tap));
   }
   function drawStyleEditor() {
-    inspector.append(node("h2",theme==="light"?"淺色配色":"深色配色"),
-      node("p","用預覽上方的淺色／深色按鈕切換要調整的外觀。","note"),
+    const options = node("details",undefined,"editor-config");
+    options.append(node("summary",theme==="light"?"日間配色與皮膚資料":"夜間配色與皮膚資料"),
       field("皮膚名稱",project.name,value => {project.name=value;}),
       field("作者（選填）",project.author,value => {project.author=value;},{maxLength:35}));
     const swatches = node("div",undefined,"form-grid");
     for (const [slot,title] of Object.entries(COLOR_NAMES)) {
       swatches.append(field(title,project.colors[theme][slot],value => {project.colors[theme][slot]=value;},{type:"color"}));
     }
-    inspector.append(swatches);
+    options.append(swatches);
+    inspector.append(options);
   }
   function render() {
     for (const value of tabs) {
@@ -721,11 +846,19 @@ function startStudio() {
       el.tabIndex = value===tab ? 0 : -1;
     }
     inspector.setAttribute("aria-labelledby","tab-"+tab);
+    document.querySelector("main").dataset.pane = tab;
+    get("row-controls").hidden = tab!=="key";
+    const styleOpen = inspector.querySelector(".editor-config")?.open;
     drawPreview();
     inspector.replaceChildren();
-    if (tab==="key") drawKeyEditor();
-    else if (tab==="tools") drawToolbarEditor();
-    else drawStyleEditor();
+    if (tab==="tools") drawToolbarEditor();
+    else {
+      drawKeyEditor();
+      if (tab==="key") {
+        drawStyleEditor();
+        inspector.querySelector(".editor-config").open = styleOpen ?? false;
+      }
+    }
     rowSelect.replaceChildren();
     project.rows.forEach((row,i) => {
       const option = node("option","第 "+(i+1)+" 列（"+row.length+" 鍵）");
@@ -767,7 +900,7 @@ function startStudio() {
     }
     snapshot.toolbar.forEach((item,i) => {
       const w=(width-24)/snapshot.toolbar.length;
-      tile(12+i*w,12,w,45,palette.tools,item.label,19);
+      tile(12+i*w,12,w,45,palette.tools,TOOL_ICONS.get(item.icon)?.glyph || item.label,19);
     });
     const top=snapshot.toolbar.length ? 63 : 12;
     rows.forEach((row,r) => {
@@ -835,6 +968,16 @@ function startStudio() {
   });
   get("add-key").addEventListener("click",() => {
     key=makeKey("新鍵"); project.rows[rowIndex].push(key); tab="key"; changed(true);
+  });
+  get("preview-mode").addEventListener("change",event => {
+    previewMode=event.target.value;
+    drawPreview();
+  });
+  get("ui-theme").addEventListener("click",() => {
+    editorDark=!editorDark;
+    document.documentElement.dataset.ui=editorDark ? "dark" : "light";
+    get("ui-theme").setAttribute("aria-pressed",String(editorDark));
+    get("ui-theme").textContent=editorDark ? "淺色介面" : "深色介面";
   });
   for (const t of THEMES) get(t).addEventListener("click",() => { theme=t; render(); });
   tabs.forEach((value,i) => {
