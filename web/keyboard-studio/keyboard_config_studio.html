@@ -62,16 +62,18 @@ details summary { cursor:pointer; font-weight:650; }
 .skin-preview { position:relative; --skin-bg:#18262c; --skin-ink:#fff; padding:.45rem; border-radius:10px; background:var(--skin-bg); color:var(--skin-ink); min-width:0; }
 .preview-row { display:flex; gap:4px; margin-bottom:4px; }
 .preview-row:last-child { margin-bottom:0; }
-.preview-row button { flex:var(--weight,1) 1 0; min-width:0; min-height:47px; position:relative; padding:1px; overflow:hidden; color:var(--skin-ink); background:var(--key-bg); border:1px solid transparent; font:600 clamp(.75rem,1.7vw,1rem)/1.15 ui-monospace, monospace; }
-.preview-row button.active { outline:2px solid #38be9a; outline-offset:-1px; color:var(--skin-ink); }
-.preview-row button:active { background:var(--press-bg); }
+.preview-row button { flex:var(--weight,1) 1 0; min-width:0; min-height:47px; position:relative; padding:1px; overflow:hidden; color:var(--key-ink,var(--skin-ink)); background:var(--key-bg); border:1px solid transparent; font:600 clamp(.75rem,1.7vw,1rem)/1.15 ui-monospace, monospace; }
+.preview-row button.active { outline:2px solid #38be9a; outline-offset:-1px; }
+.preview-row button:active { background:var(--key-press,var(--press-bg)); color:var(--key-press-ink,var(--key-ink,var(--skin-ink))); }
 .preview-row button.drag-target { border-color:#38be9a; }
-.preview-row button .hints { position:absolute; top:2px; right:3px; left:3px; display:flex; justify-content:space-between; overflow:hidden; font-size:.62rem; opacity:.8; }
+.preview-row button .hint { position:absolute; max-width:calc(100% - 6px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 clamp(.58rem,1.45vw,.75rem)/1 system-ui,sans-serif; pointer-events:none; }
+.preview-row button .hint-up { top:3px; left:4px; text-align:left; }
+.preview-row button .hint-down { bottom:3px; right:4px; text-align:right; }
+.preview-row button .key-icon { font:500 clamp(1rem,2.6vw,1.45rem)/1 system-ui,sans-serif; }
 .preview-row button .label { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .preview-row button[data-hold] { touch-action:pan-y; user-select:none; -webkit-touch-callout:none; }
 .hold-preview { position:absolute; z-index:3; display:flex; flex-wrap:wrap; gap:.3rem; max-width:calc(100% - .8rem); padding:.35rem; border-radius:9px; box-shadow:0 3px 14px #0005; background:var(--skin-bg); border:1px solid var(--skin-ink); }
 .hold-preview button { min-width:2rem; max-width:100%; padding:.28rem .5rem; overflow-wrap:anywhere; color:var(--skin-ink); background:var(--hold-option-bg,var(--skin-bg)); font-size:.875rem; }
-.preview-row button .sub { display:block; font:500 .67rem/1.1 system-ui,sans-serif; opacity:.8; }
 .preview-row.tools { padding:3px; border-radius:7px; background:var(--tools-bg); margin-bottom:.45rem; }
 .preview-row.tools button { min-height:33px; font-family:inherit; }
 .preview-row.tools.empty { display:none; }
@@ -208,48 +210,6 @@ THE SOFTWARE.
 "use strict";
 
 const ROOT_KEYS = "abcdefghijklmnopqrstuvwxyz0123456789,./;";
-const ROOT_LABELS = {
-  ",": "力",
-  ".": "方",
-  "/": "竹",
-  "0": "金",
-  "1": "言",
-  "2": "牛",
-  "3": "目",
-  "4": "四",
-  "5": "王",
-  "6": "車",
-  "7": "田",
-  "8": "八",
-  "9": "止",
-  ";": "虫",
-  "a": "人",
-  "b": "馬",
-  "c": "七",
-  "d": "日",
-  "e": "一",
-  "f": "土",
-  "g": "手",
-  "h": "鳥",
-  "i": "木",
-  "j": "月",
-  "k": "之",
-  "l": "女",
-  "m": "雨",
-  "n": "刀",
-  "o": "口",
-  "p": "身",
-  "q": "石",
-  "r": "工",
-  "s": "十",
-  "t": "小",
-  "u": "廾",
-  "v": "大",
-  "w": "山",
-  "x": "水",
-  "y": "火",
-  "z": "心"
-};
 const COLORS = {
   light: {board:"#d9e2e8", key:"#ffffff", system:"#bdd0d9", tools:"#c9d8e0", ink:"#142330", press:"#addfcd"},
   dark: {board:"#1d2933", key:"#364653", system:"#263641", tools:"#263641", ink:"#f4f8fa", press:"#50796d"}
@@ -310,19 +270,57 @@ const ACTION_VALUES = {
 const THEMES = ["light","dark"];
 const STORAGE = "dayi-keyboard-studio-v1";
 const makeAction = (type = "none", value = "", label = "") => ({type,value,label});
-const makeKey = (label, tap = makeAction(), root = "", width = 1) => ({
-  label, root, width, tap, up:makeAction(), down:makeAction(), hold:[], colors:{light:"",dark:""}
+const makeKey = (label, tap = makeAction(), width = 1) => ({
+  label, width, tap, up:makeAction(), down:makeAction(), hold:[],
+  colors:{light:"",dark:""}, appearance:{light:{},dark:{}}
 });
+const skinColor = value => typeof value==="string" && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value : "";
+const nativeIcon = (kind,name) => ["systemImage","assetImage"].includes(kind) && typeof name==="string" &&
+  /^[\w.-]{1,80}$/.test(name) ? {kind,name} : undefined;
+const KEY_GLYPHS = {
+  shift:"⇧", capslock:"⇪", "delete.left":"⌫", "delete.right":"⌦",
+  globe:"🌐", "globe.asia.australia":"🌐", "globe.americas":"🌐", "globe.europe.africa":"🌐",
+  keyboard:"⌨", "keyboard.onehanded.left":"⌨", "keyboard.onehanded.right":"⌨",
+  "keyboard.chevron.compact.down":"⌨", "arrow.turn.down.left":"↵", "return":"↵",
+  "arrow.up":"↑", "arrow.down":"↓", "arrow.left":"←", "arrow.right":"→"
+};
+function iconText(icon,fallback="◇") {
+  if (!icon) return fallback;
+  const name=icon.name.toLowerCase().replace(/\.fill$/,"");
+  return TOOL_ICONS.get(name)?.glyph || KEY_GLYPHS[name] || (name.includes("globe") ? "🌐" : fallback);
+}
+function normalizeAppearance(input) {
+  return Object.fromEntries(THEMES.map(theme => {
+    const raw=input?.[theme], style={};
+    for (const field of ["ink","pressInk","background","press","upInk","downInk"]) {
+      const color=skinColor(raw?.[field]);
+      if (color) style[field]=color;
+    }
+    for (const field of ["icon","upIcon","downIcon"]) {
+      const icon=nativeIcon(raw?.[field]?.kind,raw?.[field]?.name);
+      if (icon) style[field]=icon;
+    }
+    return [theme,style];
+  }));
+}
+function displayLabel(text) {
+  if (text==="$returnKeyType") return "換行";
+  if (text==="$rimeSchemaName") return "大易輸入法";
+  return text;
+}
+function gestureLabel(action) {
+  return action.label || (skinAction(action) ? actionTitle(action) : "");
+}
 function defaultProject() {
   const rows = ["1234567890","qwertyuiop","asdfghjkl;","zxcvbnm,./"].map(row =>
-    [...row].map(key => makeKey(key, makeAction("character",key), ROOT_LABELS[key] || ""))
+    [...row].map(key => makeKey(key, makeAction("character",key)))
   );
   rows.push([
-    makeKey("切換", makeAction("standard","nextKeyboard"), "", 1.15),
-    makeKey("⇧", makeAction("standard","shift"), "", 1),
-    makeKey("空白", makeAction("standard","space"), "", 3.6),
-    makeKey("⌫", makeAction("standard","backspace"), "", 1.15),
-    makeKey("換行", makeAction("standard","enter"), "", 1.3)
+    makeKey("切換", makeAction("standard","nextKeyboard"), 1.15),
+    makeKey("⇧", makeAction("standard","shift"), 1),
+    makeKey("空白", makeAction("standard","space"), 3.6),
+    makeKey("⌫", makeAction("standard","backspace"), 1.15),
+    makeKey("換行", makeAction("standard","enter"), 1.3)
   ]);
   const find = character => rows.flat().find(key => key.label === character);
   find(",").up = makeAction("symbol","，"); find(",").hold = ["、","；","："].map(s => makeAction("symbol",s));
@@ -339,7 +337,7 @@ function normalizeProject(input) {
     if (!a || !Object.hasOwn(ACTION_NAMES,a.type) || typeof a.value !== "string" || typeof a.label !== "string") invalid();
     return makeAction(a.type, a.value.slice(0,500), a.label.slice(0,20));
   };
-  const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+  const color = (value,fallback) => skinColor(value) || fallback;
   if (!input || input.version !== 1 || !Array.isArray(input.rows) || input.rows.length < 1 ||
       input.rows.length > 8 || !Array.isArray(input.toolbar) || input.toolbar.length > 10) invalid();
   const project = defaultProject();
@@ -350,10 +348,11 @@ function normalizeProject(input) {
     return row.map(key => {
       if (!key || !Array.isArray(key.hold) || key.hold.length > 8) invalid();
       return {
-        label:String(key.label ?? "").slice(0,16), root:String(key.root ?? "").slice(0,6),
+        label:String(key.label ?? "").slice(0,16),
         width:Math.max(.5,Math.min(6,Number(key.width) || 1)),
         tap:action(key.tap), up:action(key.up), down:action(key.down), hold:key.hold.map(action),
-        colors:Object.fromEntries(THEMES.map(t => [t,color(key.colors?.[t],"")]))
+        colors:Object.fromEntries(THEMES.map(t => [t,color(key.colors?.[t],"")])),
+        appearance:normalizeAppearance(key.appearance)
       };
     });
   });
@@ -361,7 +360,7 @@ function normalizeProject(input) {
     const tap = action(item?.tap);
     const preset = TOOL_PRESETS.find(([,type,value]) => type===tap.type && value===tap.value);
     const icon = item.icon === undefined ? preset?.[3] || "" : TOOL_ICONS.has(item.icon) ? item.icon : "";
-    return {label:String(item.label ?? "").slice(0,16),tap,icon};
+    return {label:String(item.label ?? "").slice(0,16),tap,icon,appearance:normalizeAppearance(item.appearance)};
   });
   for (const theme of THEMES) for (const slot of Object.keys(COLOR_NAMES)) {
     project.colors[theme][slot] = color(input.colors?.[theme]?.[slot], COLORS[theme][slot]);
@@ -404,7 +403,13 @@ function isSystem(key) {
 function keyColor(key, project, theme) {
   return key.colors[theme] || project.colors[theme][isSystem(key) ? "system" : "key"];
 }
-function skinLayout(project, theme, landscape, alphabetic) {
+function iconStyle(icon,ink,highlightColor,fontSize,center) {
+  return {
+    buttonStyleType:icon.kind,[icon.kind+"Name"]:icon.name,
+    normalColor:ink,highlightColor,fontSize,...(center && {center})
+  };
+}
+function skinLayout(project, theme, landscape) {
   const palette = project.colors[theme];
   const rows = project.rows.filter(row => row.length);
   const skin = {
@@ -447,14 +452,16 @@ function skinLayout(project, theme, landscape, alphabetic) {
   const toolNames = project.toolbar.map((item,index) => {
     const id = "tool"+index;
     smallButton(id,item.label,skinAction(item.tap),"1/"+project.toolbar.length);
-    const icon = TOOL_ICONS.get(item.icon);
-    if (icon) {
-      skin[id+"Label"] = {
-        buttonStyleType:"systemImage",
-        systemImageName:theme==="dark" ? icon.dark : item.icon,
-        normalColor:palette.ink, highlightColor:palette.ink,
-        fontSize:17, fontWeight:"regular"
-      };
+    const style=item.appearance?.[theme] || {};
+    const catalog=TOOL_ICONS.get(item.icon);
+    const icon=style.icon || (catalog && nativeIcon("systemImage",theme==="dark" ? catalog.dark : item.icon));
+    const ink=style.ink || palette.ink;
+    const highlight=style.pressInk || ink;
+    skin[id+"Label"]=icon ? iconStyle(icon,ink,highlight,17) :
+      {...textStyle(item.label,ink,13),highlightColor:highlight};
+    if (style.background || style.press) {
+      skin[id+"Background"]=geometry(style.background || palette.tools,style.press || palette.press,6,2);
+      skin[id].backgroundStyle=id+"Background";
     }
     return id;
   });
@@ -467,16 +474,15 @@ function skinLayout(project, theme, landscape, alphabetic) {
       const id = "key"+r+"_"+k;
       const tap = skinAction(key.tap);
       const upperLetter = key.tap.type === "character" && /^[a-z]$/.test(key.tap.value);
-      const hasRoot = Boolean(key.root && !alphabetic);
+      const appearance=key.appearance?.[theme] || {};
+      const ink=appearance.ink || palette.ink;
+      const highlight=appearance.pressInk || ink;
       const bg = id+"Background";
       const foreground = id+"Label";
       const styles = [foreground];
-      skin[bg] = geometry(keyColor(key,project,theme),palette.press,6,2);
-      skin[foreground] = textStyle(key.label,palette.ink,isSystem(key)?14:18,hasRoot ? {x:.5,y:.4} : undefined);
-      if (hasRoot) {
-        skin[id+"Root"] = textStyle(key.root,palette.ink,10,{x:.5,y:.76});
-        styles.push(id+"Root");
-      }
+      skin[bg] = geometry(keyColor(key,project,theme),appearance.press || palette.press,6,2);
+      skin[foreground] = appearance.icon ? iconStyle(appearance.icon,ink,highlight,20) :
+        {...textStyle(key.label,ink,isSystem(key)?14:18),highlightColor:highlight};
       const cell = {
         size:{width:weights[k]+"/"+total}, backgroundStyle:bg, foregroundStyle:styles,
         ...(tap && {action:tap})
@@ -484,15 +490,20 @@ function skinLayout(project, theme, landscape, alphabetic) {
       if (tap === "backspace") cell.repeatAction = "backspace";
       if (upperLetter) {
         const uppercase = key.tap.value.toUpperCase();
-        skin[id+"Upper"] = textStyle(uppercase,palette.ink,18);
-        cell.uppercased = {action:{character:uppercase},foregroundStyle:id+"Upper"};
+        skin[id+"Upper"] = {...textStyle(uppercase,ink,18),highlightColor:highlight};
+        cell.uppercased = {action:{character:uppercase},foregroundStyle:[id+"Upper"]};
       }
-      for (const [field,direction,center] of [["up","Up",{x:.2,y:.17}],["down","Down",{x:.8,y:.17}]]) {
-        const action = skinAction(key[field]);
-        if (!action) continue;
-        cell["swipe"+direction+"Action"] = action;
-        skin[id+direction+"Hint"] = textStyle(actionTitle(key[field]).slice(0,4),palette.ink,8,center);
-        styles.push(id+direction+"Hint");
+      for (const [field,direction,center] of [["up","Up",{x:.21,y:.18}],["down","Down",{x:.79,y:.82}]]) {
+        const action=skinAction(key[field]);
+        const hint=gestureLabel(key[field]);
+        const icon=appearance[field+"Icon"];
+        if (action) cell["swipe"+direction+"Action"]=action;
+        if (!hint && !icon) continue;
+        const color=appearance[field+"Ink"] || ink;
+        const idHint=id+direction+"Hint";
+        skin[idHint]=icon ? iconStyle(icon,color,color,9,center) : textStyle(hint,color,9,center);
+        styles.push(idHint);
+        cell.uppercased?.foregroundStyle.push(idHint);
       }
       const hold = key.hold.filter(skinAction);
       if (hold.length) {
@@ -523,8 +534,8 @@ function skinFiles(project, demo, source) {
     const landscape = stem+"_landscape";
     config[mode] = {phone:{portrait,landscape},pad:{portrait,landscape,floating:portrait}};
     for (const theme of THEMES) {
-      files[theme+"/"+portrait+".yaml"] = toYaml(skinLayout(project,theme,false,mode === "alphabetic"));
-      files[theme+"/"+landscape+".yaml"] = toYaml(skinLayout(project,theme,true,mode === "alphabetic"));
+      files[theme+"/"+portrait+".yaml"] = toYaml(skinLayout(project,theme,false));
+      files[theme+"/"+landscape+".yaml"] = toYaml(skinLayout(project,theme,true));
     }
   }
   return {"config.yaml":toYaml(config),"demo.png":demo,[SKIN_PROJECT_FILE]:toYaml(project),"README.md":
@@ -580,7 +591,6 @@ function zipFiles(files) {
 const SKIN_PROJECT_FILE = "dayi-studio-project.json";
 const MAX_SKIN_BYTES = 20 * 1024 * 1024;
 const decodeFile = file => new TextDecoder("utf-8",{fatal:true}).decode(file);
-const importedColor = value => typeof value === "string" && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value.slice(0,7) : "";
 const textContent = value => typeof value === "string" || typeof value === "number" ? String(value) : "";
 
 function readSkin(bytes) {
@@ -644,17 +654,48 @@ function readSkin(bytes) {
   }
   function fromAction(raw, label="", asRoot=false) {
     if (typeof raw==="string" && Object.hasOwn(BUILTINS,raw)) return makeAction("standard",raw,label);
-    if (!raw || typeof raw!=="object" || Array.isArray(raw)) return makeAction();
+    if (!raw || typeof raw!=="object" || Array.isArray(raw)) return makeAction("none","",label);
     for (const [property,val] of Object.entries(raw)) {
       let type=property==="shortcutCommand" ? "shortcut" : property;
       if (typeof val!=="string" || !Object.hasOwn(ACTION_NAMES,type) || type==="none" || type==="standard") continue;
       if (asRoot && type==="symbol" && val.length===1 && ROOT_KEYS.includes(val)) type="character";
       return makeAction(type,val,label);
     }
-    return makeAction();
+    return makeAction("none","",label);
   }
   function keyStyle(data, cell, property) {
     return data ? styles(data,cell?.[property]).find(style => typeof style==="object") : undefined;
+  }
+  function glyphStyle(style) {
+    return nativeIcon(style?.buttonStyleType,style?.systemImageName || style?.assetImageName);
+  }
+  function swipeStyle(data,cell,direction) {
+    if (!data || !cell) return undefined;
+    const refs=Array.isArray(cell.foregroundStyle) ? cell.foregroundStyle : [cell.foregroundStyle];
+    const matching=refs.find(ref => {
+      const id=typeof ref==="string" ? ref : ref?.styleName;
+      return id?.toLowerCase().endsWith(direction.toLowerCase()+"foregroundstyle");
+    });
+    const visible=styles(data,matching)[0] || styles(data,refs).find(style => {
+      const y=style.center?.y;
+      return typeof y==="number" && (direction==="Up" ? y<.35 : y>.65);
+    });
+    if (visible) return visible;
+    const hint=keyStyle(data,cell,"hintStyle");
+    return keyStyle(data,hint,"swipe"+direction+"ForegroundStyle");
+  }
+  function cellAppearance(data,id) {
+    if (!data || !Object.hasOwn(data,id)) return {};
+    const cell=data[id];
+    const fg=keyStyle(data,cell,"foregroundStyle");
+    const bg=keyStyle(data,cell,"backgroundStyle");
+    const up=swipeStyle(data,cell,"Up"), down=swipeStyle(data,cell,"Down");
+    return {
+      ink:skinColor(fg?.normalColor || fg?.textColor),pressInk:skinColor(fg?.highlightColor),
+      background:skinColor(bg?.normalColor),press:skinColor(bg?.highlightColor),icon:glyphStyle(fg),
+      upInk:skinColor(up?.normalColor || up?.textColor),upIcon:glyphStyle(up),
+      downInk:skinColor(down?.normalColor || down?.textColor),downIcon:glyphStyle(down)
+    };
   }
   function keyWidth(width) {
     if (typeof width==="number") return width;
@@ -674,19 +715,18 @@ function readSkin(bytes) {
   project.rows=cellIds(skin.keyboardLayout).map(row => row.filter(id => Object.hasOwn(skin,id)).map(id => {
     const cell=skin[id];
     const tap=fromAction(cell.action,"",true);
-    const textStyles=styles(skin,cell.foregroundStyle).filter(style => textContent(style.text));
-    const key=makeKey(textContent(textStyles[0]?.text) || (tap.type==="character" ? tap.value : actionTitle(tap)),tap,
-      tap.type==="character" ? ROOT_LABELS[tap.value] || "" : "",keyWidth(cell.size?.width));
+    const primary=keyStyle(skin,cell,"foregroundStyle");
+    const key=makeKey(textContent(primary?.text) || (tap.type==="character" ? tap.value : actionTitle(tap)),
+      tap,keyWidth(cell.size?.width));
     for (const [field,direction] of [["up","Up"],["down","Down"]]) {
-      const hint=keyStyle(skin,cell,"hintStyle");
-      const label=keyStyle(skin,hint,"swipe"+direction+"ForegroundStyle")?.text;
+      const label=swipeStyle(skin,cell,direction)?.text;
       key[field]=fromAction(cell["swipe"+direction+"Action"],textContent(label));
     }
     key.hold=holdActions(cell);
     for (const [theme,data] of [["light",light],["dark",dark]]) {
-      key.colors[theme]=importedColor(keyStyle(data,data?.[id],"backgroundStyle")?.normalColor);
-      const ink=importedColor(keyStyle(data,data?.[id],"foregroundStyle")?.normalColor);
-      if (ink && tap.type==="character" && tap.value==="q") project.colors[theme].ink=ink;
+      const {background,...appearance}=cellAppearance(data,id);
+      key.colors[theme]=background || "";
+      key.appearance[theme]=appearance;
     }
     return key;
   })).filter(row => row.length);
@@ -698,14 +738,14 @@ function readSkin(bytes) {
     const appearance=keyStyle(skin,cell,"foregroundStyle");
     const inferred=TOOL_PRESETS.find(([,type,value]) => type===tap.type && value===tap.value);
     const native=textContent(appearance?.systemImageName);
-    const icon=TOOL_ICONS.has(native) ? native : TOOL_ICONS.has(native.replace(/\.fill$/,"")) ? native.replace(/\.fill$/,"") : inferred?.[3] || "";
+    const icon=TOOL_ICONS.has(native) ? native : TOOL_ICONS.has(native.replace(/\.fill$/,"")) ? native.replace(/\.fill$/,"") : "";
     const label=textContent(appearance?.text) || inferred?.[0] || (skinAction(tap) ? actionTitle(tap) : "");
-    return {label,tap,icon};
+    return {label,tap,icon,appearance:{light:cellAppearance(light,id),dark:cellAppearance(dark,id)}};
   });
   for (const [theme,data] of [["light",light],["dark",dark]]) {
     const colors=project.colors[theme];
-    colors.board=importedColor(keyStyle(data,data?.keyboardStyle,"backgroundStyle")?.normalColor) || colors.board;
-    colors.tools=importedColor(keyStyle(data,data?.toolbarStyle,"backgroundStyle")?.normalColor) || colors.tools;
+    colors.board=skinColor(keyStyle(data,data?.keyboardStyle,"backgroundStyle")?.normalColor) || colors.board;
+    colors.tools=skinColor(keyStyle(data,data?.toolbarStyle,"backgroundStyle")?.normalColor) || colors.tools;
   }
   return {project:normalizeProject(project),source,converted:true};
 }
@@ -752,7 +792,7 @@ function startStudio() {
   }
   function field(label,value,update,options={}) {
     const el = node("input");
-    Object.assign(el,{type:"text",value,maxLength:60},options);
+    Object.assign(el,{type:"text",value:options.type==="color" ? value.slice(0,7) : value,maxLength:60},options);
     el.addEventListener("input",() => { update(el.value); changed(); });
     return labelFor(label,el);
   }
@@ -898,6 +938,11 @@ function startStudio() {
       anchor.focus();
     }
   });
+  function applyPreviewColors(el,style) {
+    if (style.ink) el.style.setProperty("--key-ink",style.ink);
+    if (style.pressInk) el.style.setProperty("--key-press-ink",style.pressInk);
+    if (style.press) el.style.setProperty("--key-press",style.press);
+  }
   function drawPreview() {
     dismissHold();
     const palette = project.colors[theme];
@@ -906,7 +951,6 @@ function startStudio() {
     preview.style.setProperty("--tools-bg",palette.tools);
     preview.style.setProperty("--press-bg",palette.press);
     preview.dataset.landscape = String(previewMode.endsWith("-landscape"));
-    const english = previewMode.startsWith("english-");
     preview.replaceChildren();
     const tools = node("div",undefined,"preview-row tools"+(project.toolbar.length?"":" empty"));
     project.toolbar.forEach((item,i) => {
@@ -914,7 +958,9 @@ function startStudio() {
       putToolLabel(el,item);
       el.title = item.label;
       el.setAttribute("aria-label","編輯工具："+(item.label || "空白"));
-      el.style.setProperty("--key-bg",palette.tools);
+      const style=item.appearance?.[theme] || {};
+      el.style.setProperty("--key-bg",style.background || palette.tools);
+      applyPreviewColors(el,style);
       el.classList.toggle("active",tab==="tools" && item===tool);
       bindDrop(el,"tools",item,0,i);
       tools.append(el);
@@ -927,17 +973,23 @@ function startStudio() {
       row.forEach((item,i) => {
         const el = button(undefined,() => selectPreview(item,"key",r,i));
         el.setAttribute("aria-label","編輯按鍵："+(item.label || "空白"));
+        const style=item.appearance?.[theme] || {};
         el.style.setProperty("--key-bg",keyColor(item,project,theme));
         el.style.setProperty("--weight",item.width);
+        applyPreviewColors(el,style);
         el.classList.toggle("active",tab!=="tools" && item===key);
-        if (skinAction(item.up) || skinAction(item.down)) {
-          const hints = node("span",undefined,"hints");
-          hints.setAttribute("aria-hidden","true");
-          hints.append(node("span",actionTitle(item.up).slice(0,4)),node("span",actionTitle(item.down).slice(0,4)));
-          el.append(hints);
+        for (const direction of ["up","down"]) {
+          const label=gestureLabel(item[direction]);
+          const icon=style[direction+"Icon"];
+          if (!label && !icon) continue;
+          const hint=node("span",icon ? iconText(icon,label || "◇") : label,"hint hint-"+direction);
+          hint.setAttribute("aria-hidden","true");
+          if (style[direction+"Ink"]) hint.style.color=style[direction+"Ink"];
+          el.append(hint);
         }
-        el.append(node("span",item.label || "　","label"));
-        if (item.root && !english) el.append(node("span",item.root,"sub"));
+        const label=displayLabel(item.label);
+        el.append(node("span",style.icon ? iconText(style.icon,label || "◇") : label || "　",
+          style.icon ? "label key-icon" : "label"));
         bindHold(el,item);
         bindDrop(el,"key",item,r,i);
         line.append(el);
@@ -999,9 +1051,10 @@ function startStudio() {
     const entries = node("div",undefined,"key-grid");
     entries.append(
       field("按鍵文字",key.label,value => {
-        key.label=value; rowKeys.children[index].textContent=value || "空白";
+        key.label=value;
+        for (const t of THEMES) delete key.appearance[t].icon;
+        rowKeys.children[index].textContent=value || "空白";
       },{maxLength:16}),
-      field("字根標示",key.root,value => {key.root=value;},{maxLength:6}),
       field("相對寬度",String(key.width),value => {key.width=Math.max(.5,Math.min(6,Number(value)||1));},
         {type:"number",min:.5,max:6,step:.05}));
     const override = node("label","使用單鍵底色","inline");
@@ -1046,9 +1099,11 @@ function startStudio() {
     inspector.append(hold);
   }
   function putToolLabel(el,item,alwaysText=false) {
-    const icon = TOOL_ICONS.get(item.icon);
+    const style=item.appearance?.[theme];
+    const catalog=TOOL_ICONS.get(item.icon);
+    const icon=style?.icon || (catalog && nativeIcon("systemImage",item.icon));
     if (icon) {
-      const mark = node("span",icon.glyph,"tool-icon");
+      const mark = node("span",iconText(icon),"tool-icon");
       mark.setAttribute("aria-hidden","true");
       el.append(mark);
     }
@@ -1095,7 +1150,14 @@ function startStudio() {
     },{maxLength:16}));
     const iconChoices = [["","僅顯示文字"], ...Array.from(TOOL_ICONS,
       ([id,icon]) => [id,icon.glyph+" "+icon.label])];
-    inspector.append(labelFor("工具圖示",select(iconChoices,tool.icon,value => {tool.icon=value; changed(true);})));
+    const importedIcon=THEMES.some(t => tool.appearance?.[t]?.icon);
+    if (importedIcon) iconChoices.unshift(["imported","沿用皮膚原圖示"]);
+    inspector.append(labelFor("工具圖示",select(iconChoices,importedIcon ? "imported" : tool.icon,value => {
+      if (value==="imported") return;
+      tool.icon=value;
+      if (tool.appearance) for (const t of THEMES) delete tool.appearance[t].icon;
+      changed(true);
+    })));
     const moves = node("div",undefined,"button-row");
     moves.append(
       button("前移",() => moveTool(tool,index-1),index===0),
@@ -1172,14 +1234,16 @@ function startStudio() {
     const ctx = canvas.getContext("2d"), palette = snapshot.colors[appearance];
     ctx.fillStyle=palette.board; ctx.fillRect(0,0,width,height);
     ctx.textAlign="center"; ctx.textBaseline="middle";
-    function tile(x,y,w,h,color,label,size) {
+    function tile(x,y,w,h,color,label,size,ink=palette.ink) {
       ctx.fillStyle=color; ctx.fillRect(x+3,y+3,w-6,h-6);
-      ctx.fillStyle=palette.ink; ctx.font="600 "+size+"px system-ui, sans-serif";
+      ctx.fillStyle=ink; ctx.font="600 "+size+"px system-ui, sans-serif";
       ctx.fillText(label,x+w/2,y+h/2,w-12);
     }
     snapshot.toolbar.forEach((item,i) => {
       const w=(width-24)/snapshot.toolbar.length;
-      tile(12+i*w,12,w,45,palette.tools,TOOL_ICONS.get(item.icon)?.glyph || item.label,19);
+      const style=item.appearance?.[appearance] || {};
+      const label=style.icon ? iconText(style.icon) : TOOL_ICONS.get(item.icon)?.glyph || item.label;
+      tile(12+i*w,12,w,45,style.background || palette.tools,label,19,style.ink);
     });
     const top=snapshot.toolbar.length ? 63 : 12;
     rows.forEach((row,r) => {
@@ -1187,7 +1251,9 @@ function startStudio() {
       let x=12;
       row.forEach(item => {
         const w=item.width*unit;
-        tile(x,top+r*64,w,59,keyColor(item,snapshot,appearance),item.label+(item.root?" "+item.root:""),24);
+        const style=item.appearance?.[appearance] || {};
+        const label=displayLabel(item.label);
+        tile(x,top+r*64,w,59,keyColor(item,snapshot,appearance),style.icon ? iconText(style.icon,label) : label,24,style.ink);
         x+=w;
       });
     });
