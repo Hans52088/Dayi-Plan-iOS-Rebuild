@@ -2,6 +2,7 @@
 engine:
   processors:
     - ascii_composer
+    - lua_processor@*dayi_homophones*processor
     - key_binder
     - speller
     - punctuator
@@ -17,6 +18,8 @@ engine:
     - punct_translator
     - table_translator
   filters:
+    - lua_filter@*dayi_homophones*filter
+    - simplifier
     - lua_filter@*dayi_zh_to_en
     - uniquifier
 
@@ -27,9 +30,21 @@ switches:
   - name: full_shape
     reset: 0
     states: [ 半形, 全形 ]
+  - name: simplification
+    reset: 0
+    states: [ 繁體, 简体 ]
   - name: zh_to_en
     reset: 0
     states: [ 關閉中譯英, 中譯英 ]
+
+simplifier:
+  option_name: simplification
+  opencc_config: t2s.json
+  tips: none
+
+editor:
+  bindings:
+    Return: commit_raw_input
 
 menu:
   alternative_select_keys: "ABCDEFGH"

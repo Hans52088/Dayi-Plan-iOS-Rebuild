@@ -22,6 +22,18 @@
 
 如果匯入後看不到方案，先確認選取的目錄直層有 `default.custom.yaml` 和 `*.schema.yaml`，再重新部署。選了聯想模式卻沒有候選時，可先改用基本模式確認字根輸入。 [元書官方方案匯入說明](https://ihsiao.com/apps/hamster/v3/docs/guides/schema/) · [元書更新日誌](https://ihsiao.com/apps/hamster/v3/docs/logs/)
 
+## 選定、同音字、簡繁
+
+先更新輸入方案 ZIP，再用工作室重新匯出正在使用的皮膚。匯入原有 .cskin 後，工作室會為一般換行鍵加上組字時的「選定」，也會為中文的 123 鍵加上組字時的「同音」。皮膚需在元書匯入並選用。 [鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/) · [匯入操作說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
+
+| 要做什麼 | 試打方式 |
+| --- | --- |
+| 送出原碼 | 打 `what`，按右下「選定」送出 `what`。打 `ant` 後按空白，仍會送出「你」。 |
+| 切換簡繁 | 在工具列點「簡／繁」，再打 `7eo5` 試「國／国」。新版已內建，早期額外安裝的簡繁補丁可以移除，避免選項重複。 |
+| 查同音字 | 打 `ant`，保留「你」在候選欄，按左下「同音」，可選「妳」、「擬」等同音字。按退格可返回原候選。外接鍵盤可用 `Control+apostrophe`。 |
+
+同音字資料沿用舊方案的 `liu_phonetic.txt`。查詢以目前反白的單字為準，尚未上屏時使用。
+
 ## 離線中譯英
 
 「基本」、「連續輸入」和「聯想字」都支援中譯英，預設關閉。更新方案並重新部署後，切到大易，開啟鍵盤的 **Rime 選項選單**，把「關閉中譯英」切換成「中譯英」。如果皮膚沒有選項入口，可在工作室加自訂工具，將動作類型設為「切換 Rime 選項」，內容填 `zh_to_en`。這個按鈕可直接開關中譯英。 [元書按鍵動作說明](https://ihsiao.com/apps/hamster/v3/docs/guides/skins/action/)
@@ -50,6 +62,6 @@
 
 執行 `python3 package.py` 產生 `dist/Dayi-Plan-iOS-Rebuild.zip`。
 
-四種方案已在 Linux librime 1.13.1 部署並試打，聯想模式使用以 Darts-clone 建置的 `librime-predict`，中譯英及 Easy English 使用 `librime-lua`。已驗證大易基本選字、數字與符號字根、連續組字、聯想選字與退格收起、中譯英選字，以及英文單字補全和選字加空格。iPhone 上的匯入、候選欄和皮膚按鍵仍待實機確認。
+四種方案已在 Linux librime 1.13.1 部署並試打，聯想模式使用以 Darts-clone 建置的 `librime-predict`，中譯英及 Easy English 使用 `librime-lua`。已驗證大易基本選字、數字與符號字根、連續組字、原碼送出、簡繁切換、同音字、聯想選字與退格收起、中譯英選字，以及英文單字補全和選字加空格。iPhone 上的匯入、候選欄和皮膚按鍵仍待實機確認。
 
 大易與 Easy English 字典、標點設定與 `predict.db` 取自原專案快照 `76b4f0853f0367c33b0d73a318f4bec67395ee4d`。 [原專案快照](https://github.com/Hans52088/Dayi-Plan-iOS/tree/76b4f0853f0367c33b0d73a318f4bec67395ee4d) · [librime-predict](https://github.com/rime/librime-predict)

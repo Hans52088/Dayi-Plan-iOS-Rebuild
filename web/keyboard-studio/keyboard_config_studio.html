@@ -316,6 +316,7 @@ function defaultProject() {
     [...row].map(key => makeKey(key, makeAction("character",key)))
   );
   rows.push([
+    makeKey("123", makeAction("keyboardType","numeric"), 1),
     makeKey("切換", makeAction("standard","nextKeyboard"), 1.15),
     makeKey("⇧", makeAction("standard","shift"), 1),
     makeKey("空白", makeAction("standard","space"), 3.6),
@@ -327,7 +328,7 @@ function defaultProject() {
   find(".").up = makeAction("symbol","。"); find(".").hold = ["…","．","！","？"].map(s => makeAction("symbol",s));
   find("/").down = makeAction("symbol","／"); find("/").hold = ["／","？","＼"].map(s => makeAction("symbol",s));
   find(";").down = makeAction("character","'");
-  rows[4][2].hold = [makeAction("shortcut","#方案切换","切換方案")];
+  rows[4].find(key => key.tap.value === "space").hold = [makeAction("shortcut","#方案切换","切換方案")];
   const toolbar = [8,1,2,3,0,4,6,14].map(i => makeTool(TOOL_PRESETS[i]));
   return {version:1, name:"大易自訂鍵盤", author:"", rows, toolbar, colors:structuredClone(COLORS)};
 }
@@ -351,6 +352,7 @@ function normalizeProject(input) {
         label:String(key.label ?? "").slice(0,16),
         width:Math.max(.5,Math.min(6,Number(key.width) || 1)),
         tap:action(key.tap), up:action(key.up), down:action(key.down), hold:key.hold.map(action),
+        ...(key.preedit && {preedit:action(key.preedit)}),
         colors:Object.fromEntries(THEMES.map(t => [t,color(key.colors?.[t],"")])),
         appearance:normalizeAppearance(key.appearance)
       };
@@ -409,7 +411,18 @@ function iconStyle(icon,ink,highlightColor,fontSize,center) {
     normalColor:ink,highlightColor,fontSize,...(center && {center})
   };
 }
-function skinLayout(project, theme, landscape) {
+function preeditBehavior(key, dayi) {
+  if (key.tap.type==="standard" && key.tap.value==="enter") {
+    return {action:{sendKeys:"{Return}"},label:"選定"};
+  }
+  const custom=key.preedit && skinAction(key.preedit);
+  if (dayi && key.tap.type==="keyboardType" && key.tap.value==="numeric" &&
+      (!custom || [custom.sendKeys,custom.character,custom.symbol].some(value => value==="'" || value==="{apostrophe}"))) {
+    return {action:{sendKeys:"Control+apostrophe"},label:"同音"};
+  }
+  if (custom) return {action:custom,label:key.preedit.label};
+}
+function skinLayout(project, theme, landscape, dayi) {
   const palette = project.colors[theme];
   const rows = project.rows.filter(row => row.length);
   const skin = {
@@ -451,7 +464,10 @@ function skinLayout(project, theme, landscape) {
   smallButton("deleteCandidateInput","⌫","backspace");
   const toolNames = project.toolbar.map((item,index) => {
     const id = "tool"+index;
-    smallButton(id,item.label,skinAction(item.tap),"1/"+project.toolbar.length);
+    const action=skinAction(item.tap);
+    const simplify=action?.shortcut==="#简繁切换" || action?.shortcut==="#簡繁切換" ||
+      action?.rimeOption==="simplification";
+    smallButton(id,item.label,simplify ? {rimeOption:"simplification"} : action,"1/"+project.toolbar.length);
     const style=item.appearance?.[theme] || {};
     const catalog=TOOL_ICONS.get(item.icon);
     const icon=style.icon || (catalog && nativeIcon("systemImage",theme==="dark" ? catalog.dark : item.icon));
@@ -459,6 +475,14 @@ function skinLayout(project, theme, landscape) {
     const highlight=style.pressInk || ink;
     skin[id+"Label"]=icon ? iconStyle(icon,ink,highlight,17) :
       {...textStyle(item.label,ink,13),highlightColor:highlight};
+    if (simplify && !icon && ["簡繁","简繁","簡","简","繁"].includes(item.label)) {
+      skin[id+"Label"]=textStyle("簡",ink,13);
+      skin[id+"Traditional"]=textStyle("繁",ink,13);
+      skin[id].foregroundStyle=[
+        {styleName:id+"Traditional",conditionKey:"rime$simplification",conditionValue:true},
+        {styleName:id+"Label",conditionKey:"rime$simplification",conditionValue:false}
+      ];
+    }
     if (style.background || style.press) {
       skin[id+"Background"]=geometry(style.background || palette.tools,style.press || palette.press,6,2);
       skin[id].backgroundStyle=id+"Background";
@@ -487,6 +511,17 @@ function skinLayout(project, theme, landscape) {
         size:{width:weights[k]+"/"+total}, backgroundStyle:bg, foregroundStyle:styles,
         ...(tap && {action:tap})
       };
+      const behavior=preeditBehavior(key,dayi);
+      if (behavior) {
+        cell.preeditStateAction=behavior.action;
+        if (behavior.label) {
+          const state=id+"Preedit";
+          skin[state+"Label"]=textStyle(behavior.label,ink,14);
+          skin[state]={notificationType:"preeditChanged",preeditIsEmpty:false,
+            backgroundStyle:bg,foregroundStyle:state+"Label"};
+          cell.notification=[state];
+        }
+      }
       if (tap === "backspace") cell.repeatAction = "backspace";
       if (upperLetter) {
         const uppercase = key.tap.value.toUpperCase();
@@ -534,12 +569,12 @@ function skinFiles(project, demo, source) {
     const landscape = stem+"_landscape";
     config[mode] = {phone:{portrait,landscape},pad:{portrait,landscape,floating:portrait}};
     for (const theme of THEMES) {
-      files[theme+"/"+portrait+".yaml"] = toYaml(skinLayout(project,theme,false));
-      files[theme+"/"+landscape+".yaml"] = toYaml(skinLayout(project,theme,true));
+      files[theme+"/"+portrait+".yaml"] = toYaml(skinLayout(project,theme,false,mode==="pinyin"));
+      files[theme+"/"+landscape+".yaml"] = toYaml(skinLayout(project,theme,true,mode==="pinyin"));
     }
   }
   return {"config.yaml":toYaml(config),"demo.png":demo,[SKIN_PROJECT_FILE]:toYaml(project),"README.md":
-    "大易自訂鍵盤\n\n請先安裝大易 Rime 方案。工具列的常用語面板需允許完整取用，並依元書版本檢查 Pro 狀態。若看不到皮膚工具列，請在元書關閉「啟用自定義工具列」。簡繁功能須先在大易方案安裝簡繁補丁。\n",
+    "大易自訂鍵盤\n\n請先安裝大易 Rime 方案。工具列的常用語面板需允許完整取用，並依元書版本檢查 Pro 狀態。若看不到皮膚工具列，請在元書關閉「啟用自定義工具列」。請更新大易輸入方案以使用選定原碼、簡繁與同音字。\n",
     ...files};
 }
 function simplificationFiles() {
@@ -723,6 +758,8 @@ function readSkin(bytes) {
       key[field]=fromAction(cell["swipe"+direction+"Action"],textContent(label));
     }
     key.hold=holdActions(cell);
+    const preedit=fromAction(cell.preeditStateAction);
+    if (skinAction(preedit)) key.preedit=preedit;
     for (const [theme,data] of [["light",light],["dark",dark]]) {
       const {background,...appearance}=cellAppearance(data,id);
       key.colors[theme]=background || "";
@@ -734,7 +771,11 @@ function readSkin(bytes) {
     throw new Error("此皮膚的鍵盤佈局格式無法匯入。");
   }
   project.toolbar=cellIds(skin.toolbarLayout).flat().filter(id => Object.hasOwn(skin,id)).slice(0,10).map(id => {
-    const cell=skin[id], tap=fromAction(cell.action);
+    const cell=skin[id];
+    let tap=fromAction(cell.action);
+    if (tap.type==="shortcut" && ["#简繁切换","#簡繁切換"].includes(tap.value)) {
+      tap=makeAction("rimeOption","simplification");
+    }
     const appearance=keyStyle(skin,cell,"foregroundStyle");
     const inferred=TOOL_PRESETS.find(([,type,value]) => type===tap.type && value===tap.value);
     const native=textContent(appearance?.systemImageName);
@@ -1079,6 +1120,8 @@ function startStudio() {
         changed(true);
       },false,"danger"));
     inspector.append(moves,actionEditor("點按",key.tap));
+    const behavior=preeditBehavior(key,true);
+    if (behavior?.label) inspector.append(node("p","組字時："+behavior.label,"note"));
   }
   function drawGestureEditor() {
     inspector.append(actionEditor("上滑",key.up,true),actionEditor("下滑",key.down,true));
@@ -1277,7 +1320,7 @@ function startStudio() {
   });
   get("patches").addEventListener("click",() => {
     download(zipFiles(simplificationFiles()),"Dayi-Rebuild-simplification.zip");
-    status("已下載簡繁補丁，安裝方式請見操作說明。");
+    status("已下載舊版簡繁補丁。新版大易已內建簡繁切換。");
   });
   get("save-project").addEventListener("click",() => {
     download(new Blob([JSON.stringify(project,null,2)],{type:"application/json"}),outputName()+".studio.json");
