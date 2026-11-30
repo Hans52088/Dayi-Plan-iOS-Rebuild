@@ -13,6 +13,9 @@ SCHEME_FILES = (
     "dayi_rebuild_basic.schema.yaml",
     "dayi_rebuild_continuous.schema.yaml",
     "dayi_rebuild_prediction.schema.yaml",
+    "easy_en.schema.yaml",
+    "easy_en.dict.yaml",
+    "lua/easy_en_spacing.lua",
     "predict.db",
 )
 

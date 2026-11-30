@@ -3,3 +3,4 @@ patch:
     - schema: dayi_rebuild_basic
     - schema: dayi_rebuild_continuous
     - schema: dayi_rebuild_prediction
+    - schema: easy_en
