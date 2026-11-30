@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="編排元書大易鍵盤、手勢和工具列，匯出可匯入元書的皮膚。">
+<title>大易鍵盤配置工作室</title>
+<style>
+:root { color-scheme: dark; --base:#0e141c; --panel:#151e29; --raised:#1e2a38; --line:#314153; --text:#eef3f7; --muted:#a6b5c6; --accent:#a4f1d1; --focus:#7fc7ff; --danger:#ffaaaa; font: 16px/1.55 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--text); background:var(--base); }
+button, input, select { font:inherit; min-width:0; }
+button, input, select { border:1px solid var(--line); border-radius:8px; color:var(--text); background:var(--raised); }
+button { cursor:pointer; padding:.42rem .78rem; }
+button:hover:not(:disabled) { border-color:var(--accent); }
+button:disabled { opacity:.4; cursor:default; }
+button.primary { background:var(--accent); color:#092c23; border-color:transparent; font-weight:750; }
+button.danger { color:var(--danger); }
+button[aria-pressed="true"], button[aria-selected="true"] { border-color:var(--accent); color:var(--accent); }
+:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+input, select { width:100%; padding:.4rem .55rem; }
+input[type=color] { min-height:2.35rem; padding:.17rem; cursor:pointer; }
+input[type=checkbox] { width:auto; accent-color:var(--accent); }
+a { color:var(--accent); }
+h1, h2, h3, p { margin:0; }
+h1 { font-size:clamp(1.65rem,4vw,2.65rem); line-height:1.15; letter-spacing:-.035em; }
+h2 { font-size:1.1rem; }
+h3 { font-size:1rem; }
+small, .note { color:var(--muted); font-size:.875rem; }
+header { padding:2.1rem 0 1.5rem; border-bottom:1px solid var(--line); }
+.wrap { width:min(1180px, calc(100% - 2rem)); margin-inline:auto; }
+.top, .panel-head, .button-row, .row-control { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
+.top, .panel-head { justify-content:space-between; }
+.subtitle { margin-top:.5rem; color:var(--muted); }
+main { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr); align-items:start; gap:1rem; margin-block:1.2rem; }
+.panel { border:1px solid var(--line); border-radius:14px; background:var(--panel); min-width:0; }
+.panel-head, .panel-body, .tabs { padding:1rem; }
+.panel-head { border-bottom:1px solid var(--line); }
+.tabs { display:flex; gap:.5rem; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.tabs button { flex:1; white-space:nowrap; }
+.skin-preview { --skin-bg:#18262c; --skin-ink:#fff; padding:.45rem; border-radius:10px; background:var(--skin-bg); color:var(--skin-ink); min-width:0; }
+.preview-row { display:flex; gap:4px; margin-bottom:4px; }
+.preview-row:last-child { margin-bottom:0; }
+.preview-row button { flex:var(--weight,1) 1 0; min-width:0; min-height:47px; position:relative; padding:1px; overflow:hidden; color:var(--skin-ink); background:var(--key-bg); border:1px solid transparent; font:600 clamp(.75rem,1.7vw,1rem)/1.15 ui-monospace, monospace; }
+.preview-row button.active { outline:2px solid #38be9a; outline-offset:-1px; color:var(--skin-ink); }
+.preview-row button:active { background:var(--press-bg); }
+.preview-row button.drag-target { border-color:#38be9a; }
+.preview-row button .hints { position:absolute; top:2px; right:3px; left:3px; display:flex; justify-content:space-between; overflow:hidden; font-size:.62rem; opacity:.8; }
+.preview-row button .label { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.preview-row button .sub { display:block; font:500 .67rem/1.1 system-ui,sans-serif; opacity:.8; }
+.preview-row.tools { padding:3px; border-radius:7px; background:var(--tools-bg); margin-bottom:.45rem; }
+.preview-row.tools button { min-height:33px; font-family:inherit; }
+.preview-row.tools.empty { display:none; }
+.key-grid, .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+label { display:grid; gap:.25rem; font-size:.875rem; }
+label.inline { display:flex; align-items:center; }
+.tool-grid { display:grid; gap:.45rem; }
+.tool-grid button { text-align:left; }
+.tool-grid button span { color:var(--muted); font-size:.82rem; }
+aside .panel-body { display:grid; gap:.9rem; }
+.section { border-top:1px solid var(--line); padding-top:.8rem; display:grid; gap:.6rem; }
+.action-line { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:.45rem; align-items:center; }
+.row-control { margin-top:1rem; }
+.row-control button { font-size:.85rem; }
+.row-control select { width:auto; }
+#status { min-height:1.6rem; margin-top:.65rem; }
+#status.error { color:var(--danger); }
+.coverage { margin-top:.65rem; font-size:.875rem; color:var(--muted); }
+footer { border-top:1px solid var(--line); padding:1rem 0 2rem; display:flex; gap:1rem; flex-wrap:wrap; }
+[hidden] { display:none !important; }
+@media(max-width:760px) { main { grid-template-columns:1fr; } header { padding-top:1.33rem; } .top { align-items:flex-start; gap:1rem; } }
+@media(max-width:390px) { .wrap { width:calc(100% - 1rem); } .panel-body,.panel-head,.tabs { padding:.7rem; } .preview-row { gap:2px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div><h1>大易鍵盤配置工作室</h1><p class="subtitle">排列大易字根，設定手勢與工具列，下載元書皮膚。</p></div>
+  <div class="button-row"><button id="load-project">開啟專案</button><button id="save-project">儲存專案</button><button id="export" class="primary">下載 .cskin</button></div>
+  <input type="file" id="project-file" accept=".json,application/json" hidden>
+</div></header>
+<main class="wrap">
+  <section class="panel" aria-labelledby="preview-title">
+    <div class="panel-head"><div><h2 id="preview-title">鍵盤預覽</h2><small>點選按鍵編輯，拖曳可換位置。</small></div>
+      <div class="button-row" aria-label="預覽外觀"><button id="light" aria-pressed="false">淺色</button><button id="dark" aria-pressed="true">深色</button></div>
+    </div>
+    <div class="panel-body">
+      <div id="preview" class="skin-preview" aria-label="鍵盤按鍵與工具列"></div>
+      <div class="row-control">
+        <label for="row-select">編輯列</label><select id="row-select"></select>
+        <button id="add-key">新增按鍵</button><button id="add-row">新增列</button><button id="delete-row" class="danger">刪除空列</button>
+      </div>
+      <p class="coverage" id="coverage"></p>
+      <p class="note" id="status" role="status"></p>
+    </div>
+  </section>
+  <aside class="panel" aria-label="皮膚設定">
+    <div class="tabs" role="tablist" aria-label="編輯區">
+      <button role="tab" id="tab-key" aria-selected="true" aria-controls="inspector">按鍵</button>
+      <button role="tab" id="tab-tools" aria-selected="false" aria-controls="inspector" tabindex="-1">工具列</button>
+      <button role="tab" id="tab-style" aria-selected="false" aria-controls="inspector" tabindex="-1">配色</button>
+    </div>
+    <div class="panel-body" id="inspector" role="tabpanel" aria-labelledby="tab-key"></div>
+  </aside>
+</main>
+<footer class="wrap">
+  <a href="https://github.com/Hans52088/Dayi-Plan-iOS-Rebuild/tree/main/web/keyboard-studio#readme">操作與匯入說明</a>
+  <button id="patches">下載簡繁補丁</button>
+  <button id="reset">還原預設版面</button>
+</footer>
+<script>
+"use strict";
+
+const ROOT_KEYS = "abcdefghijklmnopqrstuvwxyz0123456789,./;";
+const ROOT_LABELS = {
+  ",": "力",
+  ".": "方",
+  "/": "竹",
+  "0": "金",
+  "1": "言",
+  "2": "牛",
+  "3": "目",
+  "4": "四",
+  "5": "王",
+  "6": "車",
+  "7": "田",
+  "8": "八",
+  "9": "止",
+  ";": "虫",
+  "a": "人",
+  "b": "馬",
+  "c": "七",
+  "d": "日",
+  "e": "一",
+  "f": "土",
+  "g": "手",
+  "h": "鳥",
+  "i": "木",
+  "j": "月",
+  "k": "之",
+  "l": "女",
+  "m": "雨",
+  "n": "刀",
+  "o": "口",
+  "p": "身",
+  "q": "石",
+  "r": "工",
+  "s": "十",
+  "t": "小",
+  "u": "廾",
+  "v": "大",
+  "w": "山",
+  "x": "水",
+  "y": "火",
+  "z": "心"
+};
+const COLORS = {
+  light: {board:"#d9e2e8", key:"#ffffff", system:"#bdd0d9", tools:"#c9d8e0", ink:"#142330", press:"#addfcd"},
+  dark: {board:"#1d2933", key:"#364653", system:"#263641", tools:"#263641", ink:"#f4f8fa", press:"#50796d"}
+};
+const COLOR_NAMES = {board:"鍵盤底色", key:"一般按鍵底色", system:"功能鍵底色", tools:"工具列底色", ink:"按鍵文字", press:"按下底色"};
+const BUILTINS = {
+  space:"空白鍵", backspace:"退格", enter:"換行", shift:"Shift", tab:"Tab 鍵",
+  nextKeyboard:"切換 iOS 鍵盤", dismissKeyboard:"收起鍵盤",
+  moveCursorBackward:"游標左移", moveCursorForward:"游標右移"
+};
+const TOOL_PRESETS = [
+  ["常用語", "shortcut", "#showPhraseView"],
+  ["中英", "shortcut", "#中英切换"], ["簡繁", "rimeOption", "simplification"],
+  ["英文", "switchRimeSchema", "easy_en"], ["方案", "shortcut", "#方案切换"],
+  ["剪貼板", "shortcut", "#showPasteboardView"], ["符號列", "shortcut", "#toggleSymbolBar"],
+  ["鍵盤選單", "shortcut", "#keyboardMenu"], ["數字", "keyboardType", "numeric"],
+  ["符號", "keyboardType", "symbolic"], ["表情", "keyboardType", "emojis"],
+  ["復原", "shortcut", "#undo"], ["左移", "standard", "moveCursorBackward"],
+  ["右移", "standard", "moveCursorForward"], ["收起", "standard", "dismissKeyboard"]
+];
+const ACTION_NAMES = {
+  none:"無動作", character:"字根／字元（交給 Rime）", symbol:"直接輸入文字",
+  sendKeys:"Rime 組合按鍵", shortcut:"元書快捷指令", rimeOption:"切換 Rime 選項",
+  switchRimeSchema:"指定 Rime 方案", keyboardType:"切換鍵盤類型",
+  phrase:"指定常用語標題", snippet:"插入範本", standard:"標準按鍵"
+};
+const ACTION_VALUES = {
+  character:"例如 /", symbol:"例如 ，", sendKeys:"例如 Shift+a", shortcut:"例如 #showPhraseView",
+  rimeOption:"例如 simplification", switchRimeSchema:"例如 easy_en",
+  keyboardType:"例如 numeric", phrase:"輸入元書內的常用語標題", snippet:"例如 今天是 {{date:yyyy-MM-dd}}"
+};
+const THEMES = ["light","dark"];
+const STORAGE = "dayi-keyboard-studio-v1";
+const makeAction = (type = "none", value = "", label = "") => ({type,value,label});
+const makeKey = (label, tap = makeAction(), root = "", width = 1) => ({
+  label, root, width, tap, up:makeAction(), down:makeAction(), hold:[], colors:{light:"",dark:""}
+});
+function defaultProject() {
+  const rows = ["1234567890","qwertyuiop","asdfghjkl;","zxcvbnm,./"].map(row =>
+    [...row].map(key => makeKey(key, makeAction("character",key), ROOT_LABELS[key] || ""))
+  );
+  rows.push([
+    makeKey("切換", makeAction("standard","nextKeyboard"), "", 1.15),
+    makeKey("⇧", makeAction("standard","shift"), "", 1),
+    makeKey("空白", makeAction("standard","space"), "", 3.6),
+    makeKey("⌫", makeAction("standard","backspace"), "", 1.15),
+    makeKey("換行", makeAction("standard","enter"), "", 1.3)
+  ]);
+  const find = character => rows.flat().find(key => key.label === character);
+  find(",").up = makeAction("symbol","，"); find(",").hold = ["、","；","："].map(s => makeAction("symbol",s));
+  find(".").up = makeAction("symbol","。"); find(".").hold = ["…","．","！","？"].map(s => makeAction("symbol",s));
+  find("/").down = makeAction("symbol","／"); find("/").hold = ["／","？","＼"].map(s => makeAction("symbol",s));
+  find(";").down = makeAction("character","'");
+  rows[4][2].hold = [makeAction("shortcut","#方案切换","切換方案")];
+  const toolbar = [8,1,2,3,0,4,6,14].map(i => {
+    const [label,type,value] = TOOL_PRESETS[i];
+    return {label, tap:makeAction(type,value)};
+  });
+  return {version:1, name:"大易自訂鍵盤", author:"", rows, toolbar, colors:structuredClone(COLORS)};
+}
+function normalizeProject(input) {
+  const invalid = () => { throw new Error("專案格式不符，請選擇本工作室匯出的 JSON 專案。"); };
+  const action = a => {
+    if (!a || !Object.hasOwn(ACTION_NAMES,a.type) || typeof a.value !== "string" || typeof a.label !== "string") invalid();
+    return makeAction(a.type, a.value.slice(0,500), a.label.slice(0,20));
+  };
+  const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+  if (!input || input.version !== 1 || !Array.isArray(input.rows) || input.rows.length < 1 ||
+      input.rows.length > 8 || !Array.isArray(input.toolbar) || input.toolbar.length > 10) invalid();
+  const project = defaultProject();
+  project.name = String(input.name ?? "").slice(0,60);
+  project.author = String(input.author ?? "").slice(0,35);
+  project.rows = input.rows.map(row => {
+    if (!Array.isArray(row) || row.length > 16) invalid();
+    return row.map(key => {
+      if (!key || !Array.isArray(key.hold) || key.hold.length > 8) invalid();
+      return {
+        label:String(key.label ?? "").slice(0,16), root:String(key.root ?? "").slice(0,6),
+        width:Math.max(.5,Math.min(6,Number(key.width) || 1)),
+        tap:action(key.tap), up:action(key.up), down:action(key.down), hold:key.hold.map(action),
+        colors:Object.fromEntries(THEMES.map(t => [t,color(key.colors?.[t],"")]))
+      };
+    });
+  });
+  project.toolbar = input.toolbar.map(item => ({label:String(item?.label ?? "").slice(0,16), tap:action(item?.tap)}));
+  for (const theme of THEMES) for (const slot of Object.keys(COLOR_NAMES)) {
+    project.colors[theme][slot] = color(input.colors?.[theme]?.[slot], COLORS[theme][slot]);
+  }
+  return project;
+}
+function skinAction(item) {
+  if (!item || item.type === "none" || !item.value) return undefined;
+  if (item.type === "standard") return Object.hasOwn(BUILTINS,item.value) ? item.value : undefined;
+  if (item.type === "character" && [...item.value].length !== 1) return undefined;
+  return {[item.type]:item.value};
+}
+function missingRoots(project) {
+  const assigned = new Set(project.rows.flat().flatMap(key => [key.tap,key.up,key.down,...key.hold])
+    .filter(item => item.type === "character").map(item => item.value));
+  return [...ROOT_KEYS].filter(root => !assigned.has(root));
+}
+function exportIssue(project) {
+  if (!project.name.trim()) return "請先在配色頁填寫皮膚名稱。";
+  if (!project.rows.some(row => row.length)) return "至少需要一個按鍵。";
+  for (const item of [...project.rows.flat().flatMap(key => [key.tap,key.up,key.down,...key.hold]), ...project.toolbar.map(item => item.tap)]) {
+    if (item.type !== "none" && !skinAction(item)) return "有動作尚未填寫，或「字根／字元」不是單一字元。";
+  }
+  return "";
+}
+const hstack = names => ({HStack:{subviews:names.map(Cell => ({Cell}))}});
+const geometry = (normalColor, highlightColor = normalColor, cornerRadius = 0, inset = 0) => ({
+  buttonStyleType:"geometry", normalColor, highlightColor, cornerRadius,
+  insets:{top:inset,bottom:inset,left:inset,right:inset}
+});
+const textStyle = (text, normalColor, fontSize, center) => ({
+  buttonStyleType:"text", text, normalColor, highlightColor:normalColor, fontSize, ...(center && {center})
+});
+function actionTitle(item) {
+  return item.label || (item.type === "standard" ? BUILTINS[item.value] : "") || item.value;
+}
+function isSystem(key) {
+  return key.tap.type === "standard";
+}
+function keyColor(key, project, theme) {
+  return key.colors[theme] || project.colors[theme][isSystem(key) ? "system" : "key"];
+}
+function skinLayout(project, theme, landscape, alphabetic) {
+  const palette = project.colors[theme];
+  const rows = project.rows.filter(row => row.length);
+  const skin = {
+    keyboardHeight:rows.length * (landscape ? 34 : 43) + 6,
+    keyboardStyle:{insets:{top:2,bottom:2,left:2,right:2},backgroundStyle:"keyboardBackground"},
+    keyboardBackground:geometry(palette.board),
+    preeditHeight:20,
+    preeditStyle:{insets:{left:8,top:2},backgroundStyle:"keyboardBackground",foregroundStyle:"preeditText"},
+    preeditText:{textColor:palette.ink,fontSize:14,fontWeight:0},
+    toolbarHeight:36, toolbarStyle:{backgroundStyle:"toolbarBackground"},
+    toolbarBackground:geometry(palette.tools),
+    toolbarKeyBackground:geometry(palette.tools,palette.press,6,2),
+    horizontalCandidatesStyle:{backgroundStyle:"toolbarBackground"},
+    verticalCandidatesStyle:{backgroundStyle:"keyboardBackground"},
+    horizontalCandidatesLayout:[hstack(["candidateRow","expandCandidates"])],
+    verticalCandidatesLayout:[hstack(["candidateGrid"]), {HStack:{style:"candidateControls",subviews:
+      ["collapseCandidates","previousCandidates","nextCandidates","deleteCandidateInput"].map(Cell => ({Cell}))}}],
+    candidateRow:{type:"horizontalCandidates",size:{width:"7/8"},candidateStyle:"candidateText"},
+    candidateGrid:{type:"verticalCandidates",maxColumns:6,maxRows:4,candidateStyle:"candidateText"},
+    candidateControls:{size:{height:34}},
+    candidateText:{
+      textColor:palette.ink,indexColor:palette.ink,commentColor:palette.ink,
+      preferredTextColor:palette.ink,preferredIndexColor:palette.ink,preferredCommentColor:palette.ink,
+      preferredBackgroundColor:palette.press,textFontSize:20,indexFontSize:12,commentFontSize:11
+    },
+    holdBackground:geometry(palette.system,palette.system,8),
+    holdSelected:geometry(palette.press,palette.press,6,2)
+  };
+  function smallButton(id,label,action,width) {
+    skin[id] = {
+      ...(width && {size:{width}}), action, backgroundStyle:"toolbarKeyBackground", foregroundStyle:id+"Label"
+    };
+    skin[id+"Label"] = textStyle(label,palette.ink,13);
+  }
+  smallButton("expandCandidates","⌄",{shortcut:"#candidatesBarStateToggle"},"1/8");
+  smallButton("collapseCandidates","收合",{shortcut:"#candidatesBarStateToggle"});
+  smallButton("previousCandidates","上頁",{shortcut:"#verticalCandidatesPageUp"});
+  smallButton("nextCandidates","下頁",{shortcut:"#verticalCandidatesPageDown"});
+  smallButton("deleteCandidateInput","⌫","backspace");
+  const toolNames = project.toolbar.map((item,index) => {
+    const id = "tool"+index;
+    smallButton(id,item.label,skinAction(item.tap),"1/"+project.toolbar.length);
+    return id;
+  });
+  skin.toolbarLayout = toolNames.length ? [hstack(toolNames)] : [];
+  skin.keyboardLayout = rows.map((row,r) => {
+    // Widths expressed as fractions of a row, including fractional weights.
+    const weights = row.map(key => Math.round(key.width*100));
+    const total = weights.reduce((sum,width) => sum+width,0);
+    return hstack(row.map((key,k) => {
+      const id = "key"+r+"_"+k;
+      const tap = skinAction(key.tap);
+      const upperLetter = key.tap.type === "character" && /^[a-z]$/.test(key.tap.value);
+      const hasRoot = Boolean(key.root && !alphabetic);
+      const bg = id+"Background";
+      const foreground = id+"Label";
+      const styles = [foreground];
+      skin[bg] = geometry(keyColor(key,project,theme),palette.press,6,2);
+      skin[foreground] = textStyle(key.label,palette.ink,isSystem(key)?14:18,hasRoot ? {x:.5,y:.4} : undefined);
+      if (hasRoot) {
+        skin[id+"Root"] = textStyle(key.root,palette.ink,10,{x:.5,y:.76});
+        styles.push(id+"Root");
+      }
+      const cell = {
+        size:{width:weights[k]+"/"+total}, backgroundStyle:bg, foregroundStyle:styles,
+        ...(tap && {action:tap})
+      };
+      if (tap === "backspace") cell.repeatAction = "backspace";
+      if (upperLetter) {
+        const uppercase = key.tap.value.toUpperCase();
+        skin[id+"Upper"] = textStyle(uppercase,palette.ink,18);
+        cell.uppercased = {action:{character:uppercase},foregroundStyle:id+"Upper"};
+      }
+      for (const [field,direction,center] of [["up","Up",{x:.2,y:.17}],["down","Down",{x:.8,y:.17}]]) {
+        const action = skinAction(key[field]);
+        if (!action) continue;
+        cell["swipe"+direction+"Action"] = action;
+        skin[id+direction+"Hint"] = textStyle(actionTitle(key[field]).slice(0,4),palette.ink,8,center);
+        styles.push(id+direction+"Hint");
+      }
+      const hold = key.hold.filter(skinAction);
+      if (hold.length) {
+        cell.hintSymbolsStyle = id+"Hold";
+        skin[id+"Hold"] = {
+          insets:{top:3,bottom:3,left:3,right:3},backgroundStyle:"holdBackground",
+          selectedBackgroundStyle:"holdSelected",size:{width:43,height:44},selectedIndex:0,
+          symbolStyles:hold.map((item,i) => {
+            const name = id+"Hold"+i;
+            skin[name] = {action:skinAction(item),foregroundStyle:name+"Label"};
+            skin[name+"Label"] = textStyle(actionTitle(item).slice(0,7),palette.ink,14);
+            return name;
+          })
+        };
+      }
+      skin[id] = cell;
+      return id;
+    }));
+  });
+  return skin;
+}
+function skinFiles(project, demo) {
+  const config = {name:project.name.trim(),author:project.author.trim()};
+  const files = {};
+  const toYaml = value => JSON.stringify(value,null,2)+"\n";
+  for (const [mode,stem] of [["pinyin","dayi"],["alphabetic","english"]]) {
+    const portrait = stem+"_portrait";
+    const landscape = stem+"_landscape";
+    config[mode] = {phone:{portrait,landscape},pad:{portrait,landscape,floating:portrait}};
+    for (const theme of THEMES) {
+      files[theme+"/"+portrait+".yaml"] = toYaml(skinLayout(project,theme,false,mode === "alphabetic"));
+      files[theme+"/"+landscape+".yaml"] = toYaml(skinLayout(project,theme,true,mode === "alphabetic"));
+    }
+  }
+  return {"config.yaml":toYaml(config),"demo.png":demo,"README.md":
+    "大易自訂鍵盤\n\n請先安裝大易 Rime 方案。工具列的常用語面板需允許完整取用，並依元書版本檢查 Pro 狀態。若看不到皮膚工具列，請在元書關閉「啟用自定義工具列」。簡繁功能須先在大易方案安裝簡繁補丁。\n",
+    ...files};
+}
+function simplificationFiles() {
+  const patch = JSON.stringify({patch:{
+    "switches/@next":{name:"simplification",reset:0,states:["繁體","简体"]},
+    "engine/filters/@before 0":"simplifier",
+    simplifier:{option_name:"simplification",opencc_config:"t2s.json",tips:"none"}
+  }},null,2)+"\n";
+  return {"dayi_rebuild.custom.yaml":patch};
+}
+function zipFiles(files) {
+  const encoder = new TextEncoder();
+  const crcTable = Array.from({length:256},(_,i) => {
+    for (let j=0;j<8;j++) i = (i>>>1) ^ (i&1 ? 0xedb88320 : 0);
+    return i>>>0;
+  });
+  function chunk(size,write) {
+    const bytes = new Uint8Array(size), view = new DataView(bytes.buffer);
+    write((offset,val) => view.setUint16(offset,val,true),(offset,val) => view.setUint32(offset,val,true));
+    return bytes;
+  }
+  const locals = [], directory = [];
+  let offset = 0, directorySize = 0;
+  for (const [path,value] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof value === "string" ? encoder.encode(value) : value;
+    let crc = 0xffffffff;
+    for (const byte of data) crc = (crc>>>8) ^ crcTable[(crc^byte)&255];
+    crc = (crc^0xffffffff)>>>0;
+    const local = chunk(30,(u16,u32) => {
+      u32(0,0x04034b50); u16(4,20); u16(6,0x800); u16(12,33);
+      u32(14,crc); u32(18,data.length); u32(22,data.length); u16(26,name.length);
+    });
+    const entry = chunk(46,(u16,u32) => {
+      u32(0,0x02014b50); u16(4,20); u16(6,20); u16(8,0x800); u16(14,33);
+      u32(16,crc); u32(20,data.length); u32(24,data.length); u16(28,name.length); u32(42,offset);
+    });
+    locals.push(local,name,data);
+    directory.push(entry,name);
+    offset += local.length+name.length+data.length;
+    directorySize += entry.length+name.length;
+  }
+  const end = chunk(22,(u16,u32) => {
+    u32(0,0x06054b50); u16(8,directory.length/2); u16(10,directory.length/2);
+    u32(12,directorySize); u32(16,offset);
+  });
+  return new Blob([...locals,...directory,end],{type:"application/zip"});
+}
+function startStudio() {
+  const get = id => document.getElementById(id);
+  const preview = get("preview"), inspector = get("inspector"), rowSelect = get("row-select");
+  const tabs = ["key","tools","style"];
+  let project = defaultProject();
+  let theme = "dark", tab = "key", rowIndex = 0, dragged;
+  let storageAvailable = true;
+  try {
+    const saved = localStorage.getItem(STORAGE);
+    if (saved) project = normalizeProject(JSON.parse(saved));
+  } catch { storageAvailable = false; }
+  let key = project.rows[0][0], tool = project.toolbar[0];
+  function node(tag,text,cls) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function button(text,click,disabled=false,cls) {
+    const el = node("button",text,cls);
+    el.type = "button"; el.disabled = disabled; el.addEventListener("click",click);
+    return el;
+  }
+  function status(text,error=false) {
+    get("status").textContent = text;
+    get("status").classList.toggle("error",error);
+  }
+  function changed(full=false) {
+    if (storageAvailable) {
+      try { localStorage.setItem(STORAGE,JSON.stringify(project)); }
+      catch { storageAvailable = false; }
+    }
+    if (full) render();
+    else drawPreview();
+  }
+  function labelFor(text,el) {
+    const label = node("label");
+    label.append(node("span",text),el);
+    return label;
+  }
+  function field(label,value,update,options={}) {
+    const el = node("input");
+    Object.assign(el,{type:"text",value,maxLength:60},options);
+    el.addEventListener("input",() => { update(el.value); changed(); });
+    return labelFor(label,el);
+  }
+  function select(options,value,update) {
+    const el = node("select");
+    for (const [v,name] of options) {
+      const option = node("option",name);
+      option.value = v; el.append(option);
+    }
+    el.value = value;
+    el.addEventListener("change",() => update(el.value));
+    return el;
+  }
+  function pickTab(name) {
+    tab = name;
+    render();
+  }
+  function moveKey(item,toRow,toIndex) {
+    const source = project.rows.find(row => row.includes(item));
+    const dest = project.rows[toRow];
+    if (!source || !dest || (source !== dest && dest.length >= 16)) return;
+    source.splice(source.indexOf(item),1);
+    dest.splice(toIndex,0,item);
+    key = item; rowIndex = toRow; tab = "key";
+    changed(true);
+  }
+  function moveTool(item,toIndex) {
+    const index = project.toolbar.indexOf(item);
+    if (index < 0) return;
+    project.toolbar.splice(index,1);
+    project.toolbar.splice(toIndex,0,item);
+    tool = item; tab = "tools";
+    changed(true);
+  }
+  function bindDrop(el,kind,item,row,index) {
+    el.draggable = true;
+    el.addEventListener("dragstart",event => {
+      dragged = {kind,item};
+      event.dataTransfer.setData("text/plain","keyboard-studio");
+      event.dataTransfer.effectAllowed = "move";
+    });
+    el.addEventListener("dragend",() => {
+      dragged = undefined;
+      preview.querySelectorAll(".drag-target").forEach(target => target.classList.remove("drag-target"));
+    });
+    el.addEventListener("dragover",event => {
+      if (dragged?.kind !== kind || dragged.item === item) return;
+      event.preventDefault(); el.classList.add("drag-target");
+    });
+    el.addEventListener("dragleave",() => el.classList.remove("drag-target"));
+    el.addEventListener("drop",event => {
+      event.preventDefault(); el.classList.remove("drag-target");
+      if (dragged?.kind !== kind || dragged.item === item) return;
+      if (kind === "tools") moveTool(dragged.item,index);
+      else moveKey(dragged.item,row,index);
+      dragged = undefined;
+    });
+  }
+  function selectPreview(item,kind,row,index) {
+    if (kind==="key") { key=item; rowIndex=row; }
+    else tool=item;
+    pickTab(kind);
+    preview.querySelector(kind==="key" ? ".keys[data-row='"+row+"']" : ".tools")?.children[index]?.focus();
+  }
+  function drawPreview() {
+    const palette = project.colors[theme];
+    preview.style.setProperty("--skin-bg",palette.board);
+    preview.style.setProperty("--skin-ink",palette.ink);
+    preview.style.setProperty("--tools-bg",palette.tools);
+    preview.style.setProperty("--press-bg",palette.press);
+    preview.replaceChildren();
+    const tools = node("div",undefined,"preview-row tools"+(project.toolbar.length?"":" empty"));
+    project.toolbar.forEach((item,i) => {
+      const el = button(item.label || "　",() => selectPreview(item,"tools",0,i));
+      el.setAttribute("aria-label","編輯工具："+(item.label || "空白"));
+      el.style.setProperty("--key-bg",palette.tools);
+      el.classList.toggle("active",tab==="tools" && item===tool);
+      bindDrop(el,"tools",item,0,i);
+      tools.append(el);
+    });
+    preview.append(tools);
+    project.rows.forEach((row,r) => {
+      if (!row.length) return;
+      const line = node("div",undefined,"preview-row keys");
+      line.dataset.row = r;
+      row.forEach((item,i) => {
+        const el = button(undefined,() => selectPreview(item,"key",r,i));
+        el.setAttribute("aria-label","編輯按鍵："+(item.label || "空白"));
+        el.style.setProperty("--key-bg",keyColor(item,project,theme));
+        el.style.setProperty("--weight",item.width);
+        el.classList.toggle("active",tab==="key" && item===key);
+        if (skinAction(item.up) || skinAction(item.down)) {
+          const hints = node("span",undefined,"hints");
+          hints.setAttribute("aria-hidden","true");
+          hints.append(node("span",actionTitle(item.up).slice(0,4)),node("span",actionTitle(item.down).slice(0,4)));
+          el.append(hints);
+        }
+        el.append(node("span",item.label || "　","label"));
+        if (item.root) el.append(node("span",item.root,"sub"));
+        bindDrop(el,"key",item,r,i);
+        line.append(el);
+      });
+      preview.append(line);
+    });
+    const missing = missingRoots(project);
+    get("coverage").textContent = missing.length ?
+      "缺少大易字根鍵（含手勢檢查）："+missing.join(" ") : "字根檢查通過 · 26 個字母、10 個數字、4 個符號";
+  }
+  function actionEditor(title,item,showHint=false) {
+    const section = node("div",undefined,"section");
+    section.append(node("h3",title));
+    const line = node("div",undefined,"action-line");
+    const type = select(Object.entries(ACTION_NAMES),item.type,value => {
+      item.type = value;
+      item.value = value==="standard" ? "space" : "";
+      changed(true);
+      [...inspector.querySelectorAll("select")].find(el => el.getAttribute("aria-label")===title+" 動作")?.focus();
+    });
+    type.setAttribute("aria-label",title+" 動作");
+    line.append(type);
+    if (item.type === "standard") {
+      const values = select(Object.entries(BUILTINS),item.value,value => { item.value=value; changed(); });
+      values.setAttribute("aria-label",title+" 標準按鍵");
+      line.append(values);
+    } else if (item.type !== "none") {
+      const value = node("input");
+      value.value = item.value;
+      value.maxLength = item.type==="character" ? 2 : 500;
+      value.placeholder = ACTION_VALUES[item.type] || "";
+      value.setAttribute("aria-label",title+" 內容");
+      value.addEventListener("input",() => { item.value=value.value; changed(); });
+      line.append(value);
+    }
+    section.append(line);
+    if (showHint && item.type!=="none") section.append(
+      field(title+" 顯示文字（選填）",item.label,value => {item.label=value;},{maxLength:20}));
+    return section;
+  }
+  function drawKeyEditor() {
+    if (!key) {
+      inspector.append(node("p","先在鍵盤預覽新增或選取一個按鍵。","note"));
+      return;
+    }
+    const r = project.rows.findIndex(row => row.includes(key)), row=project.rows[r], index=row.indexOf(key);
+    inspector.append(node("h2","按鍵設定"),node("small","第 "+(r+1)+" 列，第 "+(index+1)+" 鍵"));
+    const entries = node("div",undefined,"key-grid");
+    entries.append(
+      field("按鍵文字",key.label,value => {key.label=value;},{maxLength:16}),
+      field("字根標示",key.root,value => {key.root=value;},{maxLength:6}),
+      field("相對寬度",String(key.width),value => {key.width=Math.max(.5,Math.min(6,Number(value)||1));},
+        {type:"number",min:.5,max:6,step:.05}));
+    const override = node("label","使用單鍵底色","inline");
+    const toggle = node("input");
+    toggle.type = "checkbox"; toggle.checked = !!key.colors[theme];
+    toggle.addEventListener("change",() => {
+      key.colors[theme] = toggle.checked ? keyColor(key,project,theme) : "";
+      changed(true);
+      inspector.querySelector("input[type=checkbox]")?.focus();
+    });
+    override.prepend(toggle); entries.append(override);
+    if (toggle.checked) entries.append(field("單鍵底色",key.colors[theme],value => {key.colors[theme]=value;},{type:"color"}));
+    inspector.append(entries);
+    const moves = node("div",undefined,"button-row");
+    moves.append(
+      button("前移",() => moveKey(key,r,index-1),index===0),
+      button("後移",() => moveKey(key,r,index+1),index===row.length-1),
+      button("上一列",() => moveKey(key,r-1,project.rows[r-1].length),r===0 || project.rows[r-1].length>=16),
+      button("下一列",() => moveKey(key,r+1,project.rows[r+1].length),r===project.rows.length-1 || project.rows[r+1].length>=16),
+      button("刪除按鍵",() => {
+        row.splice(index,1); key=row[index] || row[index-1];
+        changed(true);
+      },false,"danger"));
+    inspector.append(moves,actionEditor("點按",key.tap),actionEditor("上滑",key.up,true),actionEditor("下滑",key.down,true));
+    const hold = node("div",undefined,"section");
+    hold.append(node("h3","長按選單"),node("small","長按後由左至右顯示，最多八項。"));
+    key.hold.forEach((item,i) => {
+      const editor = actionEditor("長按項目 "+(i+1),item,true);
+      editor.append(button("移除長按項目 "+(i+1),() => { key.hold.splice(i,1); changed(true); }));
+      hold.append(editor);
+    });
+    hold.append(button("新增長按項目",() => {key.hold.push(makeAction("symbol")); changed(true);},key.hold.length>=8));
+    inspector.append(hold);
+  }
+  function drawToolbarEditor() {
+    inspector.append(node("h2","工具列自訂"),
+      node("p","選取項目來改名稱、功能或位置。常用語面板需允許完整取用，並依版本檢查 Pro。","note"));
+    const list = node("div",undefined,"tool-grid");
+    project.toolbar.forEach((item,i) => {
+      const el = button(item.label || "空白工具",() => { tool=item; render(); });
+      el.setAttribute("aria-pressed",String(item===tool));
+      el.append(node("span"," · "+ACTION_NAMES[item.tap.type]+(item.tap.value ? " "+item.tap.value:"")));
+      bindDrop(el,"tools",item,0,i);
+      list.append(el);
+    });
+    inspector.append(list);
+    const choices = [["","選擇工具⋯"],["custom","自訂空白項目"],...TOOL_PRESETS.map(([name],i) => [String(i),name])];
+    const preset = select(choices,"",value => {
+      if (!value || project.toolbar.length>=10) return;
+      const [label,type,arg] = value==="custom" ? ["自訂","none",""] : TOOL_PRESETS[Number(value)];
+      tool={label,tap:makeAction(type,arg)};
+      project.toolbar.push(tool); changed(true);
+    });
+    preset.disabled = project.toolbar.length>=10;
+    inspector.append(labelFor("新增工具（最多十個）",preset));
+    const index = project.toolbar.indexOf(tool);
+    if (index<0) return;
+    inspector.append(field("工具顯示文字",tool.label,value => {tool.label=value;},{maxLength:16}));
+    const moves = node("div",undefined,"button-row");
+    moves.append(
+      button("前移",() => moveTool(tool,index-1),index===0),
+      button("後移",() => moveTool(tool,index+1),index===project.toolbar.length-1),
+      button("刪除工具",() => {
+        project.toolbar.splice(index,1); tool=project.toolbar[index] || project.toolbar[index-1];
+        changed(true);
+      },false,"danger"));
+    inspector.append(moves,actionEditor("工具動作",tool.tap));
+  }
+  function drawStyleEditor() {
+    inspector.append(node("h2",theme==="light"?"淺色配色":"深色配色"),
+      node("p","用預覽上方的淺色／深色按鈕切換要調整的外觀。","note"),
+      field("皮膚名稱",project.name,value => {project.name=value;}),
+      field("作者（選填）",project.author,value => {project.author=value;},{maxLength:35}));
+    const swatches = node("div",undefined,"form-grid");
+    for (const [slot,title] of Object.entries(COLOR_NAMES)) {
+      swatches.append(field(title,project.colors[theme][slot],value => {project.colors[theme][slot]=value;},{type:"color"}));
+    }
+    inspector.append(swatches);
+  }
+  function render() {
+    for (const value of tabs) {
+      const el = get("tab-"+value);
+      el.setAttribute("aria-selected",String(value===tab));
+      el.tabIndex = value===tab ? 0 : -1;
+    }
+    inspector.setAttribute("aria-labelledby","tab-"+tab);
+    drawPreview();
+    inspector.replaceChildren();
+    if (tab==="key") drawKeyEditor();
+    else if (tab==="tools") drawToolbarEditor();
+    else drawStyleEditor();
+    rowSelect.replaceChildren();
+    project.rows.forEach((row,i) => {
+      const option = node("option","第 "+(i+1)+" 列（"+row.length+" 鍵）");
+      option.value=i; rowSelect.append(option);
+    });
+    rowSelect.value=rowIndex;
+    get("add-row").disabled=project.rows.length>=8;
+    get("delete-row").disabled=!!project.rows[rowIndex].length || project.rows.length===1;
+    get("add-key").disabled=project.rows[rowIndex].length>=16;
+    for (const t of THEMES) get(t).setAttribute("aria-pressed",String(t===theme));
+  }
+  function apply(newProject) {
+    project=newProject;
+    rowIndex=Math.max(0,project.rows.findIndex(row => row.length));
+    key=project.rows[rowIndex][0]; tool=project.toolbar[0]; tab="key";
+    changed(true);
+  }
+  function download(data,name) {
+    const url=URL.createObjectURL(data), link=node("a");
+    link.href=url; link.download=name;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),60000);
+  }
+  function outputName() {
+    return project.name.trim().replace(/[\u0000-\u001f\\/:*?"<>|]/g,"-").replace(/^\.+/,"").slice(0,60) || "大易自訂鍵盤";
+  }
+  function makeDemo(snapshot,appearance) {
+    const canvas = node("canvas");
+    const rows = snapshot.rows.filter(row => row.length);
+    const width = canvas.width = 720;
+    const height = canvas.height = 28+rows.length*64+(snapshot.toolbar.length ? 54 : 0);
+    const ctx = canvas.getContext("2d"), palette = snapshot.colors[appearance];
+    ctx.fillStyle=palette.board; ctx.fillRect(0,0,width,height);
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    function tile(x,y,w,h,color,label,size) {
+      ctx.fillStyle=color; ctx.fillRect(x+3,y+3,w-6,h-6);
+      ctx.fillStyle=palette.ink; ctx.font="600 "+size+"px system-ui, sans-serif";
+      ctx.fillText(label,x+w/2,y+h/2,w-12);
+    }
+    snapshot.toolbar.forEach((item,i) => {
+      const w=(width-24)/snapshot.toolbar.length;
+      tile(12+i*w,12,w,45,palette.tools,item.label,19);
+    });
+    const top=snapshot.toolbar.length ? 63 : 12;
+    rows.forEach((row,r) => {
+      const unit=(width-24)/row.reduce((sum,item) => sum+item.width,0);
+      let x=12;
+      row.forEach(item => {
+        const w=item.width*unit;
+        tile(x,top+r*64,w,59,keyColor(item,snapshot,appearance),item.label+(item.root?" "+item.root:""),24);
+        x+=w;
+      });
+    });
+    return new Promise((resolve,reject) => canvas.toBlob(blob => {
+      if (blob) blob.arrayBuffer().then(buffer => resolve(new Uint8Array(buffer)),reject);
+      else reject(new Error("無法產生皮膚預覽圖。"));
+    },"image/png"));
+  }
+  get("export").addEventListener("click",async () => {
+    const issue=exportIssue(project), exportButton=get("export");
+    if (issue) { status(issue,true); return; }
+    exportButton.disabled=true;
+    try {
+      const snapshot=structuredClone(project), name=outputName();
+      const demo=await makeDemo(snapshot,theme);
+      download(zipFiles(skinFiles(snapshot,demo)),name+".cskin");
+      const gaps=missingRoots(snapshot);
+      status(gaps.length ? "已下載皮膚。缺少字根："+gaps.join(" ") : "已下載皮膚，可從 iOS「檔案」分享給元書。");
+    } catch (error) { status("匯出失敗："+error.message,true); }
+    finally { exportButton.disabled=false; }
+  });
+  get("patches").addEventListener("click",() => {
+    download(zipFiles(simplificationFiles()),"Dayi-Rebuild-simplification.zip");
+    status("已下載簡繁補丁，安裝方式請見操作說明。");
+  });
+  get("save-project").addEventListener("click",() => {
+    download(new Blob([JSON.stringify(project,null,2)],{type:"application/json"}),outputName()+".studio.json");
+    status("已下載可再次編輯的 JSON 專案。");
+  });
+  get("load-project").addEventListener("click",() => get("project-file").click());
+  get("project-file").addEventListener("change",async event => {
+    const file=event.target.files[0];
+    if (!file) return;
+    try {
+      if (file.size>1024*1024) throw new Error("專案檔案過大。");
+      apply(normalizeProject(JSON.parse(await file.text())));
+      status("已載入專案："+project.name);
+    } catch (error) { status("無法開啟專案："+error.message,true); }
+    finally { event.target.value=""; }
+  });
+  get("reset").addEventListener("click",() => {
+    if (confirm("要還原預設版面嗎？目前的編輯會被替換。")) {
+      apply(defaultProject()); status("已還原預設版面。");
+    }
+  });
+  rowSelect.addEventListener("change",() => {
+    rowIndex=Number(rowSelect.value); key=project.rows[rowIndex][0]; pickTab("key");
+  });
+  get("add-row").addEventListener("click",() => {
+    project.rows.push([]); rowIndex=project.rows.length-1; key=undefined; tab="key"; changed(true);
+  });
+  get("delete-row").addEventListener("click",() => {
+    if (project.rows[rowIndex].length || project.rows.length<2) return;
+    project.rows.splice(rowIndex,1);
+    rowIndex=Math.min(rowIndex,project.rows.length-1);
+    key=project.rows[rowIndex][0]; tab="key"; changed(true);
+  });
+  get("add-key").addEventListener("click",() => {
+    key=makeKey("新鍵"); project.rows[rowIndex].push(key); tab="key"; changed(true);
+  });
+  for (const t of THEMES) get(t).addEventListener("click",() => { theme=t; render(); });
+  tabs.forEach((value,i) => {
+    const el=get("tab-"+value);
+    el.addEventListener("click",() => pickTab(value));
+    el.addEventListener("keydown",event => {
+      const direction={ArrowLeft:-1,ArrowRight:1}[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const next=tabs[(i+direction+tabs.length)%tabs.length];
+      pickTab(next); get("tab-"+next).focus();
+    });
+  });
+  render();
+  if (!storageAvailable) status("瀏覽器的自動儲存不可用，可使用「儲存專案」下載備份。");
+}
+if (typeof document !== "undefined") startStudio();
+</script>
+</body>
+</html>
