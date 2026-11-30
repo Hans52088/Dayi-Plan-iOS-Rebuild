@@ -17,6 +17,7 @@ engine:
     - punct_translator
     - table_translator
   filters:
+    - lua_filter@*dayi_zh_to_en
     - uniquifier
 
 switches:
@@ -26,6 +27,9 @@ switches:
   - name: full_shape
     reset: 0
     states: [ 半形, 全形 ]
+  - name: zh_to_en
+    reset: 0
+    states: [ 關閉中譯英, 中譯英 ]
 
 menu:
   alternative_select_keys: "ABCDEFGH"
