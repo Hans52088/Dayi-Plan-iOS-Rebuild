@@ -188,6 +188,7 @@ async function restoreScratch(zip) {
 function scratchAction(code,english) {
     const name=code.toUpperCase();
     if (['SPACE','SHIFT','BACKSPACE','ENTER','TAB'].includes(name)) return name.toLowerCase();
+    if (name==='PERIODDIRECT' || name==='TILDEDIRECT') return {symbol:symbolMap[name]};
     if (name==='NEXTKEYBOARD') return 'nextKeyboard';
     if (name==='NUMERIC') return {keyboardType:'numeric'};
     if (name==='NONE' || !code) return null;
@@ -211,7 +212,7 @@ function scratchSkin(mode,theme,language) {
             const label=String(key.code || code);
             const ink=name==='ENTER'?color('enterTextHex'):key.color===field('defKeyHex').value?color('defKeyHex'):key.color;
             const half=controlNumber('keyGap')/2;
-            const action=scratchAction(code,mode.endsWith('En'));
+            const action=scratchAction(code,language==='En');
             skin[id]={backgroundStyle:id+'Bg',foregroundStyle:id+'Text',size:{width:{percentage:total?(Number(key.width)||0)/total:1/row.keys.length}}};
             if(action) skin[id].action=action;
             const border=field('borderColor').value;

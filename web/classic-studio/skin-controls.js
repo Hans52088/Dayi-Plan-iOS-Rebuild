@@ -85,7 +85,95 @@ async function readPhoneLayouts(zip) {
         bg?.normalBorderColor?.slice(0,7) || '#808080', fg?.fontSize ?? 18];
     controls.forEach((id,i) => document.getElementById(id).value = values[i]);
 }
+// The phone loads the resolved YAML, while the classic editor reads Jsonnet rows.
+function writeEditorRows(skin,mode,theme) {
+    const rows=layouts[mode].rows;
+    if(!rows.length) return;
+    const language=toolbarLanguage(mode);
+    const generated=scratchSkin(mode,theme,language);
+    const used=new Set();
+    const importedButtons=new Map();
+    skin.keyboardLayout=rows.map((row,r)=>({HStack:{subviews:row.keys.map((key,k)=>{
+        const base=getCellName(key), fallback='classicKey'+r+'_'+k;
+        let id=base;
+        if(!skin[base] || used.has(base)) id='dayiEditorRow'+r+'Key'+k;
+        used.add(base);
+        if(!importedButtons.has(base)) importedButtons.set(base,skin[base]);
+        const imported=importedButtons.get(base);
+        const button=structuredClone(imported || generated[fallback]);
+        if(!imported){
+            for(const name of Object.keys(generated).filter(name=>name.startsWith(fallback) && !/^\d/.test(name.slice(fallback.length)))){
+                if(name!==fallback) skin[name]=generated[name];
+            }
+        }
+        button.size=generated[fallback].size;
+        delete button.bounds;
+        const code=String(key.outCode || key.code || '');
+        const raw=symbolMap[code.toUpperCase()] ?? code;
+        const isRoot=/^[a-z0-9;,./]$/i.test(raw) && !code.toLowerCase().endsWith('direct');
+        if(isRoot){
+            const action=language==='Pinyin'?'character':'symbol';
+            button.action={[action]:raw.toLowerCase()};
+            for(const state of ['uppercasedStateAction','capsLockedStateAction']){
+                const value=button[state]?.symbol ?? button[state]?.character;
+                if(typeof value==='string') button[state]={[action]:value};
+            }
+            const label=String(key.code || raw);
+            for(const name of mainStyles(button.foregroundStyle)){
+                if(skin[name]?.buttonStyleType==='text' && !label.startsWith('sf:')) skin[name].text=symbolMap[label.toUpperCase()] ?? label;
+            }
+        }
+        skin[id]=button;
+        return {Cell:id};
+    })}}));
+}
+function repairPhoneStyles(skin,mode,theme){
+    const chinese=toolbarLanguage(mode)==='Pinyin';
+    for(const id of nativeCells(skin.keyboardLayout)){
+        const key=skin[id];
+        if(!key) continue;
+        const raw=key.action?.symbol;
+        if(chinese && /^[a-z0-9;,./]$/i.test(raw || '') && !/direct/i.test(id)) key.action={character:raw};
+        if(chinese && key.action==='space'){
+            for(const name of styleNames(key.foregroundStyle)){
+                if(skin[name]?.text==='English' && !/easyen/i.test(name)) skin[name].text='大易輸入法';
+            }
+        }
+        if(key.action!=='enter') continue;
+        for(const name of styleNames(key.notification)){
+            const state=skin[name];
+            if(!state || !['returnKeyType','preeditChanged'].includes(state.notificationType)) continue;
+            state.backgroundStyle ||= key.backgroundStyle;
+            const base=skin[styleNames(key.backgroundStyle)[0]];
+            for(const ref of styleNames(state.backgroundStyle)){
+                const bg=skin[ref];
+                if(!bg || !base) continue;
+                for(const prop of ['borderSize','normalBorderColor','highlightBorderColor','cornerRadius','insets']){
+                    if(base[prop]!==undefined) bg[prop]=base[prop];
+                }
+            }
+        }
+    }
+    for(const id of nativeCells(skin.toolbarLayout)){
+        const key=skin[id];
+        if(!key) continue;
+        if(id==='toolbarChEnButton' && key.action?.keyboardType){
+            key.action.keyboardType=chinese?'alphabetic':'pinyin';
+            for(const ref of styleNames(key.foregroundStyle)) if(skin[ref]?.buttonStyleType==='text') skin[ref].text=chinese?'英':'中';
+        }
+        if(theme!=='dark') continue;
+        for(const ref of styleNames(key.foregroundStyle)){
+            const fg=skin[ref];
+            if(!fg || fg.buttonStyleType!=='systemImage') continue;
+            for(const prop of ['normalColor','highlightColor']){
+                const match=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(fg[prop]);
+                if(match && Math.max(...match.slice(1).map(hex=>parseInt(hex,16)))<115) fg[prop]='#F2F2F7';
+            }
+        }
+    }
+}
 function patchSkin(skin,mode,theme) {
+    writeEditorRows(skin,mode,theme);
     const sizes = new Map();
     for (const row of layouts[mode].rows) for (const key of row.keys)
         if (key.fontEdited && key.fontSize > 0) sizes.set(getCellName(key),key.fontSize);
@@ -108,6 +196,7 @@ function patchSkin(skin,mode,theme) {
             for (const name of mainStyles(button[prop])) if (skin[name]) skin[name].fontSize = size;
     }
     applyToolbar(skin,theme,toolbarLanguage(mode));
+    repairPhoneStyles(skin,mode,theme);
 
 }
 async function writePhoneLayouts(zip) {
