@@ -51,8 +51,8 @@ function toolbarLabel(skin, id) {
 }
 async function readPhoneLayouts(zip) {
     phoneLayouts.clear();
-    appliedTools=null;
-    draftTools=null;
+    appliedTools=emptyToolbars();
+    draftTools=emptyToolbars();
     appearanceChanges.clear();
     const names = Object.keys(zip.files).filter(p => !p.includes('__MACOSX'));
     const configPath = names.find(p => /(^|\/)config\.yaml$/.test(p));
@@ -107,11 +107,11 @@ function patchSkin(skin,mode,theme) {
         if (size) for (const prop of ['foregroundStyle','uppercasedStateForegroundStyle','capsLockedStateForegroundStyle'])
             for (const name of mainStyles(button[prop])) if (skin[name]) skin[name].fontSize = size;
     }
-    applyToolbar(skin,theme);
+    applyToolbar(skin,theme,toolbarLanguage(mode));
 
 }
 async function writePhoneLayouts(zip) {
-    if (!phoneLayouts.size && (appearanceChanges.size || appliedTools !== null))
+    if (!phoneLayouts.size && (appearanceChanges.size || Object.values(appliedTools).some(items=>items!==null)))
         throw new Error('找不到 config.yaml 指定的 iPhone 鍵盤 YAML，無法套用外觀與工具列。');
     for (const [path,{skin,mode,theme}] of phoneLayouts) {
         const output = JSON.parse(JSON.stringify(skin));

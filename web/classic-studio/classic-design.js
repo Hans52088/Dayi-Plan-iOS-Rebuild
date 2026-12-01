@@ -1,4 +1,10 @@
-let appliedTools=null, draftTools=null, editingSlot=null;
+function emptyToolbars(){return {Pinyin:null, En:null};}
+let appliedTools=emptyToolbars(), draftTools=emptyToolbars(), editingSlot=null;
+function toolbarLanguage(mode=currentMode){return mode.endsWith('En')?'En':'Pinyin';}
+function selectToolLanguage(language){
+    const orientation=currentMode.startsWith('landscape')?'landscape':'portrait';
+    document.querySelector('.mode-tab[data-mode="'+orientation+language+'"]').click();
+}
 let scratchProject=false;
 const field=id=>document.getElementById(id);
 const MAX_TOOLS=10;
@@ -10,16 +16,16 @@ function limitTools(items,isBlank) {
     }
     return result;
 }
-function currentTools(skin) {
-    if(appliedTools!==null) return appliedTools;
+function currentTools(skin,language=toolbarLanguage()) {
+    if(appliedTools[language]!==null) return appliedTools[language];
     const ids=nativeCells(skin?.toolbarLayout);
-    return limitTools(ids.map((id,source)=>({source})),item=>!skin[ids[item.source]]?.action && !toolbarLabel(skin,ids[item.source]));
+    return limitTools(ids.map(id=>({id,fallback:['',toolbarLabel(skin,id),skin[id]?.action,skin[styleNames(skin[id]?.foregroundStyle)[0]]?.systemImageName]})),item=>!item.fallback[2] && !item.fallback[1]);
 }
 function definitionOf(item,skin){
     if(typeof item==='string') return presets[item];
     if(Array.isArray(item)) return item;
-    const id=nativeCells(skin?.toolbarLayout)[item.source];
-    return id ? ['',toolbarLabel(skin,id),skin[id]?.action] : presets.blank;
+    const id=item.id || nativeCells(skin?.toolbarLayout)[item.source];
+    return skin?.[id] ? ['',toolbarLabel(skin,id),skin[id].action,skin[styleNames(skin[id].foregroundStyle)[0]]?.systemImageName] : item.fallback || presets.blank;
 }
 function editTool(index){
     if(index===null && workingTools().length>=MAX_TOOLS) return;
@@ -51,10 +57,11 @@ const presetMenu=field('toolPreset');
 presetMenu.add(new Option('自訂動作','custom'));
 for(const [id,[title]] of Object.entries(presets)) if(id!=='blank') presetMenu.add(new Option(title,id));
 presetMenu.onchange=()=>fillTool(presets[presetMenu.value]);
-function workingTools(){return draftTools ?? currentTools(displayedSkin());}
+function workingTools(){return draftTools[toolbarLanguage()] ?? currentTools(displayedSkin());}
 function changeTools(update){
-    draftTools=workingTools().slice();
-    update(draftTools);
+    const list=workingTools().slice();
+    update(list);
+    draftTools[toolbarLanguage()]=list;
     renderPreview();
 }
 function addBlank(){if(workingTools().length<MAX_TOOLS) changeTools(list=>list.push('blank'));}
@@ -63,8 +70,8 @@ function deleteTool(){
     field('toolDialog').close();
 }
 function commitTools(){
-    appliedTools=workingTools().slice(0,MAX_TOOLS);
-    draftTools=null;
+    appliedTools[toolbarLanguage()]=workingTools().slice(0,MAX_TOOLS);
+    draftTools[toolbarLanguage()]=null;
     renderPreview();
 }
 field('toolForm').onsubmit=event=>{
@@ -89,7 +96,8 @@ function renderToolbar(preview){
     const editor=field('toolbarEditor');editor.replaceChildren();
     field('toolCount').textContent=draft.length+' / '+MAX_TOOLS;
     field('toolAdd').disabled=field('blankAdd').disabled=draft.length>=MAX_TOOLS;
-    field('toolsApply').disabled=draftTools===null;
+    field('toolsApply').disabled=draftTools[toolbarLanguage()]===null;
+    for(const radio of document.getElementsByName('toolbarLanguage')) radio.checked=radio.value===toolbarLanguage();
     draft.forEach((item,index)=>{
         const row=document.createElement('div');
         row.style.cssText='display:flex;align-items:center;gap:6px';
@@ -119,11 +127,11 @@ function renderToolbar(preview){
     }
     preview.append(row);
 }
-function applyToolbar(skin,theme){
-    const source=nativeCells(skin.toolbarLayout), items=currentTools(skin);
-    if(appliedTools===null && source.length && source.length<=MAX_TOOLS) return;
+function applyToolbar(skin,theme,language){
+    const source=nativeCells(skin.toolbarLayout), items=currentTools(skin,language);
+    if(appliedTools[language]===null && source.length && source.length<=MAX_TOOLS) return;
     const names=items.map((item,i)=>{
-        const original=source[item?.source];
+        const original=item?.id || source[item?.source];
         if(original && skin[original]){
             skin[original].size={width:'1/'+items.length};
             return original;
@@ -168,8 +176,11 @@ async function restoreScratch(zip) {
     }
     const oldSlots = initialSlots.slice();
     for (const [slot,value] of project.tools || []) oldSlots[slot]=value;
-    appliedTools = limitTools(project.toolbar || oldSlots.concat(project.added || []), item=>item==='blank');
-    draftTools=null;
+    const legacy=project.toolbar || oldSlots.concat(project.added || []);
+    for(const language of ['Pinyin','En']){
+        appliedTools[language]=limitTools(project.toolbars ? project.toolbars[language] || [] : legacy,item=>item==='blank');
+    }
+    draftTools=emptyToolbars();
     swipeData=project.swipes;
     hintSymbolsData=project.hints;
     scratchProject=true;
@@ -184,7 +195,7 @@ function scratchAction(code,english) {
     if (systemKeys.includes(name)) return {shortcutCommand:'#'+({SELECTTEXT:'selectText',DELETETEXT:'deleteText'}[name] || name.toLowerCase())};
     return {[english?'symbol':'character']:symbolMap[name] ?? code};
 }
-function scratchSkin(mode,theme) {
+function scratchSkin(mode,theme,language) {
     const rows=layouts[mode].rows, skin=structuredClone(classicBase[theme]);
     const dark=theme==='dark' && field('darkModeHandling').value!=='unified';
     const suffix=dark?'D':'';
@@ -192,7 +203,7 @@ function scratchSkin(mode,theme) {
     skin.keyboardHeight=controlNumber('heightInput')*(field('heightMode').value==='single'?rows.length:1);
     skin.keyboardBackground.normalColor=skin.toolbarBackground.normalColor=color('kbBgHex');
     skin.toolbarLayout=[];
-    applyToolbar(skin,theme);
+    applyToolbar(skin,theme,language);
     skin.keyboardLayout=rows.map((row,r)=>{
         const total=row.keys.reduce((n,k)=>n+Math.max(0,Number(k.width)||0),0);
         return {HStack:{subviews:row.keys.map((key,k)=>{
@@ -238,12 +249,12 @@ async function exportScratch() {
             for(const direction of ['portrait','landscape']){
                 const mode=[direction+suffix,...modes.filter(m=>m.endsWith(suffix)),...modes.filter(m=>m.startsWith(direction)),...modes].find(m=>layouts[m].rows.length);
                 paths[direction]=type+'_26_'+direction;
-                for(const theme of ['light','dark']) zip.file(theme+'/'+paths[direction]+'.yaml',JSON.stringify(scratchSkin(mode,theme)));
+                for(const theme of ['light','dark']) zip.file(theme+'/'+paths[direction]+'.yaml',JSON.stringify(scratchSkin(mode,theme,suffix)));
             }
             config[type]={phone:paths,pad:{...paths,floating:paths.portrait}};
         }
         zip.file('config.yaml',JSON.stringify(config));
-        zip.file('classic-project.json',JSON.stringify({layouts,settings:Object.fromEntries(scratchSettings().map(el=>[el.id,el.value])),toolbar:appliedTools || [],swipes:swipeData,hints:hintSymbolsData}));
+        zip.file('classic-project.json',JSON.stringify({layouts,settings:Object.fromEntries(scratchSettings().map(el=>[el.id,el.value])),toolbars:appliedTools,swipes:swipeData,hints:hintSymbolsData}));
         const url=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE'}));
         const a=document.createElement('a');a.href=url;a.download='大易自訂鍵盤.cskin';document.body.append(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
