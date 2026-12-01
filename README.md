@@ -46,7 +46,7 @@
 
 ## 大易鍵盤配置工作室
 
-偏好原本三個分頁的使用者可開啟經典版，匯入舊版大易 `.cskin`，在「佈局與配色」設定字級、間距、圓角、邊框粗細及顏色。展開「工具列設定」可變更每一格的功能。確認鍵盤預覽後按「匯出 .cskin」，到元書的「鍵盤皮膚」匯入並選取。若看到元書自己的工具列，可在「工具欄設定」關閉「啟用自定義工具欄」。 [開啟經典版鍵盤配置工作室](https://raw.githack.com/Hans52088/Dayi-Plan-iOS-Rebuild/main/web/classic-studio/keyboard_config_studio.html)
+偏好原本三個分頁的使用者可開啟經典版，匯入舊版大易 `.cskin`，在「佈局與配色」設定字級、間距、圓角、邊框粗細及顏色。展開「工具列設定」可變更每一格的功能。確認鍵盤預覽後按「匯出 .cskin」，到元書的「鍵盤皮膚」匯入並選取。若看到元書自己的工具列，可在「工具欄設定」關閉「啟用自定義工具欄」。 [開啟經典版鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/classic/)
 
 - [開啟線上鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/)
 - [閱讀操作與匯入說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
