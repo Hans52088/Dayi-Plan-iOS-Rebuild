@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261130.1（自訂工具列與空白建盤）</span>
+            <span class="version-badge">Ver 261130.2（工具列編輯）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -342,11 +342,14 @@
                         </div>
                     </div>
 
-                    <details class="ios-card"><summary>工具列設定</summary>
-                        <p>點選預覽中的工具鍵可編輯名稱與動作。</p>
-                        <button class="btn btn-blue" type="button" onclick="editTool(null)">＋ 新增自訂工具</button>
-                        <div id="toolbarEditor" class="style-grid"></div>
-                    </details>
+                    <section class="ios-card" aria-label="工具列編輯">
+                        <div class="ios-section-title">工具列編輯 <small id="toolCount"></small></div>
+                        <p>由左到右排列。選好後按「套用工具列」，即可預覽並匯出。</p>
+                        <div id="toolbarEditor" style="display:grid;gap:5px;margin-bottom:10px"></div>
+                        <button id="toolAdd" class="btn btn-blue" type="button" onclick="editTool(null)">＋ 新增工具</button>
+                        <button id="blankAdd" class="btn btn-ghost" type="button" onclick="addBlank()">＋ 空白佔位</button>
+                        <button id="toolsApply" class="btn btn-green" type="button" onclick="commitTools()">套用工具列</button>
+                    </section>
                     <!-- Color settings -->
                     <div class="ios-card">
                         <div class="ios-section-title">⌨️鍵盤配色選項</div>
@@ -995,7 +998,12 @@
     <dialog id="toolDialog" style="max-width:92vw;padding:20px;border-radius:12px">
       <form method="dialog" id="toolForm" style="display:grid;gap:10px">
         <strong>編輯工具列按鍵</strong>
-        <label>按鍵文字 <input id="toolLabel" required placeholder="例如：常用語"></label>
+        <label>功能 <select id="toolPreset"></select></label>
+        <label>顯示方式 <select id="toolIcon"><option value="">自行輸入符號或文字</option>
+          <option value="globe">地球 🌐</option><option value="star">星號 ☆</option>
+          <option value="text.bubble">對話 💬</option><option value="doc.on.clipboard">剪貼簿 📋</option>
+          <option value="face.smiling">表情 ☺</option><option value="number.square">符號 #</option></select></label>
+        <label>顯示符號或文字 <input id="toolLabel" required placeholder="例如：常用語"></label>
         <label>動作類型 <select id="toolType">
           <option value="shortcutCommand">元書快捷指令</option><option value="rimeOption">切換 Rime 選項</option>
           <option value="keyboardType">切換鍵盤</option><option value="symbol">直接輸入文字</option>
@@ -1009,9 +1017,9 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261130.1"></script>
+    <script src="skin-controls.js?v=261130.2"></script>
     <script src="classic-base.js"></script>
-    <script src="classic-design.js?v=261130.1"></script>
+    <script src="classic-design.js?v=261130.2"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
     <script src="js_part2.js?v=260421-0817"></script>

@@ -1,16 +1,35 @@
-const addedTools = [];
-let editingSlot = null;
-let scratchProject = false;
-const field = id => document.getElementById(id);
-const toolDefinition = value => Array.isArray(value) ? value : presets[value];
-function editTool(index) {
-    editingSlot = index;
-    const skin = displayedSkin();
-    const slots = skin ? nativeCells(skin.toolbarLayout) : initialSlots;
-    const selection = index === null ? null : index >= slots.length ? addedTools[index-slots.length] : toolbarChanges.get(index);
-    const original = skin?.[slots[index]];
-    const definition = selection ? toolDefinition(selection) : original ?
-        ['', toolbarLabel(skin,slots[index]), original.action] : presets[slots[index]];
+let appliedTools=null, draftTools=null, editingSlot=null;
+let scratchProject=false;
+const field=id=>document.getElementById(id);
+const MAX_TOOLS=10;
+function limitTools(items,isBlank) {
+    const result=items.slice();
+    while(result.length>MAX_TOOLS){
+        const blank=result.findIndex(isBlank);
+        result.splice(blank<0?MAX_TOOLS:blank,1);
+    }
+    return result;
+}
+function currentTools(skin) {
+    if(appliedTools!==null) return appliedTools;
+    const ids=nativeCells(skin?.toolbarLayout);
+    return limitTools(ids.map((id,source)=>({source})),item=>!skin[ids[item.source]]?.action && !toolbarLabel(skin,ids[item.source]));
+}
+function definitionOf(item,skin){
+    if(typeof item==='string') return presets[item];
+    if(Array.isArray(item)) return item;
+    const id=nativeCells(skin?.toolbarLayout)[item.source];
+    return id ? ['',toolbarLabel(skin,id),skin[id]?.action] : presets.blank;
+}
+function editTool(index){
+    if(index===null && workingTools().length>=MAX_TOOLS) return;
+    editingSlot=index;
+    field('toolPreset').value='custom';
+    fillTool(index===null?null:definitionOf(workingTools()[index],displayedSkin()));
+    field('toolDelete').hidden=index===null;
+    field('toolDialog').showModal();
+}
+function fillTool(definition){
     const action = definition?.[2];
     const pairs = Object.entries(action || {});
     let type = 'shortcutCommand', value = '';
@@ -21,56 +40,109 @@ function editTool(index) {
             type='json'; value=JSON.stringify(action);
         }
     }
+    field('toolIcon').value=definition?.[3] || '';
+    field('toolLabel').disabled=Boolean(field('toolIcon').value);
     field('toolLabel').value=definition?.[1] || '';
     field('toolValue').value=value;
     field('toolType').value=type;
-    field('toolDelete').hidden=index===null;
-    field('toolDialog').showModal();
-}
-function saveTool(definition) {
-    const skin=displayedSkin();
-    const count=skin ? nativeCells(skin.toolbarLayout).length : initialSlots.length;
-    if (editingSlot===null) addedTools.push(definition);
-    else if (editingSlot<count) toolbarChanges.set(editingSlot,definition || 'blank');
-    else if (definition) addedTools[editingSlot-count]=definition;
-    else addedTools.splice(editingSlot-count,1);
-    field('toolDialog').close();
+ }
+field('toolIcon').onchange=()=>{field('toolLabel').disabled=Boolean(field('toolIcon').value);};
+const presetMenu=field('toolPreset');
+presetMenu.add(new Option('自訂動作','custom'));
+for(const [id,[title]] of Object.entries(presets)) if(id!=='blank') presetMenu.add(new Option(title,id));
+presetMenu.onchange=()=>fillTool(presets[presetMenu.value]);
+function workingTools(){return draftTools ?? currentTools(displayedSkin());}
+function changeTools(update){
+    draftTools=workingTools().slice();
+    update(draftTools);
     renderPreview();
 }
-function deleteTool(){saveTool(null);}
-field('toolForm').onsubmit = event => {
+function addBlank(){if(workingTools().length<MAX_TOOLS) changeTools(list=>list.push('blank'));}
+function deleteTool(){
+    changeTools(list=>list.splice(editingSlot,1));
+    field('toolDialog').close();
+}
+function commitTools(){
+    appliedTools=workingTools().slice(0,MAX_TOOLS);
+    draftTools=null;
+    renderPreview();
+}
+field('toolForm').onsubmit=event=>{
     event.preventDefault();
-    const type=field('toolType').value, value=field('toolValue').value;
-    let action=type==='native' ? value : {[type]:value};
-    if(type==='json') {
-        try {
+    const type=field('toolType').value,value=field('toolValue').value;
+    let action=type==='native'?value:{[type]:value};
+    if(type==='json'){
+        try{
             action=JSON.parse(value);
             if(!action || Array.isArray(action) || !['object','string'].includes(typeof action)) throw Error();
-        } catch {alert('請輸入有效的元書動作 JSON，例如 {"rimeOption":"zh_to_en"}');return;}
+        }catch{alert('請輸入有效的元書動作 JSON');return;}
     }
-    saveTool(['自訂',field('toolLabel').value,action]);
+    const icon=field('toolIcon');
+    const label=icon.value ? icon.selectedOptions[0].text.split(' ').pop() : field('toolLabel').value;
+    const item=['自訂',label,action,icon.value];
+    if(editingSlot===null && workingTools().length>=MAX_TOOLS) return;
+    changeTools(list=>{list[editingSlot ?? list.length]=item;});
+    field('toolDialog').close();
 };
-function applyToolbar(skin,theme) {
-    if (!toolbarChanges.size && !addedTools.length) return;
-    const ids=nativeCells(skin.toolbarLayout);
-    const count=ids.length;
-    for(let i=0;i<count+addedTools.length;i++){
-        const value=i<count ? toolbarChanges.get(i) : addedTools[i-count];
-        if(value){
-            const [,label,action]=toolDefinition(value);
-            const id='classicTool'+i, fg=id+'Label';
-            const original=skin[ids[i]];
-            skin[id]={size:original?.size,foregroundStyle:fg};
-            if(original?.backgroundStyle) skin[id].backgroundStyle=original.backgroundStyle;
-            if(action) skin[id].action=action; else delete skin[id].action;
-            const color=theme==='dark'?'#ffffff':'#262830';
-            skin[fg]={buttonStyleType:'text',text:label,fontSize:16,normalColor:color,highlightColor:color};
-            ids[i]=id;
+function renderToolbar(preview){
+    const skin=displayedSkin(), draft=workingTools(), applied=currentTools(skin);
+    const editor=field('toolbarEditor');editor.replaceChildren();
+    field('toolCount').textContent=draft.length+' / '+MAX_TOOLS;
+    field('toolAdd').disabled=field('blankAdd').disabled=draft.length>=MAX_TOOLS;
+    field('toolsApply').disabled=draftTools===null;
+    draft.forEach((item,index)=>{
+        const row=document.createElement('div');
+        row.style.cssText='display:flex;align-items:center;gap:6px';
+        const name=document.createElement('span');
+        name.style.flex='1';
+        name.textContent=(index+1)+'　'+(definitionOf(item,skin)[1] || '空白佔位');
+        row.append(name);
+        function control(title,click,disabled=false){
+            const btn=document.createElement('button');
+            btn.textContent=title;btn.type='button';btn.className='btn btn-ghost btn-sm';btn.disabled=disabled;btn.onclick=click;row.append(btn);
         }
-        if (addedTools.length || !skin[ids[i]].size)
-            skin[ids[i]].size={width:'1/'+(count+addedTools.length)};
+        control('編輯',()=>editTool(index));
+        for(const [title,offset] of [['←',-1],['→',1]]) {
+            const target=index+offset;
+            control(title,()=>changeTools(list=>list.splice(target,0,list.splice(index,1)[0])),target<0 || target>=draft.length);
+        }
+        control('移除',()=>changeTools(list=>list.splice(index,1)));
+        editor.append(row);
+    });
+    if(!applied.length) return;
+    const row=document.createElement('div');
+    row.className='toolbar-preview';
+    row.style.cssText='display:flex;align-items:center;min-height:32px;color:'+(field('previewTheme').value==='dark'?'white':'#262830');
+    for(const item of applied){
+        const cell=document.createElement('span');cell.style.cssText='flex:1;min-width:0;text-align:center';
+        cell.textContent=definitionOf(item,skin)[1];row.append(cell);
     }
-    skin.toolbarLayout=[{HStack:{subviews:ids.map(Cell=>({Cell}))}}];
+    preview.append(row);
+}
+function applyToolbar(skin,theme){
+    const source=nativeCells(skin.toolbarLayout), items=currentTools(skin);
+    if(appliedTools===null && source.length && source.length<=MAX_TOOLS) return;
+    const names=items.map((item,i)=>{
+        const original=source[item?.source];
+        if(original && skin[original]){
+            skin[original].size={width:'1/'+items.length};
+            return original;
+        }
+        let id='studioToolbarSlot'+i;
+        while(Object.hasOwn(skin,id) || Object.hasOwn(skin,id+'Label')) id+='_';
+        const [,label,action,icon]=definitionOf(item,skin);
+        skin[id]={size:{width:'1/'+items.length}};
+        if(action) skin[id].action=action;
+        if(label){
+            const ink=theme==='dark'?'#ffffff':'#262830';
+            skin[id].foregroundStyle=id+'Label';
+            skin[id+'Label']={...(icon ? {buttonStyleType:'systemImage',systemImageName:icon} : {buttonStyleType:'text',text:label}),fontSize:16,normalColor:ink,highlightColor:ink};
+        }
+        return id;
+    });
+    skin.toolbarLayout=names.length?[{HStack:{subviews:names.map(Cell=>({Cell}))}}]:[];
+    if(!names.length) skin.toolbarHeight=0;
+    else if(!skin.toolbarHeight) skin.toolbarHeight=36;
 }
 function addNewRowSync(){
     if (!rawTemplateStr && !cskinZip) field('exportFormat').value='libsonnet';
@@ -94,8 +166,10 @@ async function restoreScratch(zip) {
     for (const [id,value] of Object.entries(project.settings)) {
         if (scratchSettings().some(input=>input.id===id)) field(id).value=value;
     }
-    for (const [slot,value] of project.tools) toolbarChanges.set(slot,value);
-    addedTools.push(...project.added);
+    const oldSlots = initialSlots.slice();
+    for (const [slot,value] of project.tools || []) oldSlots[slot]=value;
+    appliedTools = limitTools(project.toolbar || oldSlots.concat(project.added || []), item=>item==='blank');
+    draftTools=null;
     swipeData=project.swipes;
     hintSymbolsData=project.hints;
     scratchProject=true;
@@ -117,14 +191,7 @@ function scratchSkin(mode,theme) {
     const color=id=>field(id+suffix).value;
     skin.keyboardHeight=controlNumber('heightInput')*(field('heightMode').value==='single'?rows.length:1);
     skin.keyboardBackground.normalColor=skin.toolbarBackground.normalColor=color('kbBgHex');
-    const toolIds=initialSlots.map((name,i)=>{
-        const id='baseTool'+i, [,text,action]=presets[name];
-        skin[id]={foregroundStyle:id+'Label',size:{width:'1/'+initialSlots.length}};
-        if(action) skin[id].action=action;
-        skin[id+'Label']={buttonStyleType:'text',text,fontSize:16,normalColor:color('defKeyHex')};
-        return {Cell:id};
-    });
-    skin.toolbarLayout=[{HStack:{subviews:toolIds}}];
+    skin.toolbarLayout=[];
     applyToolbar(skin,theme);
     skin.keyboardLayout=rows.map((row,r)=>{
         const total=row.keys.reduce((n,k)=>n+Math.max(0,Number(k.width)||0),0);
@@ -176,7 +243,7 @@ async function exportScratch() {
             config[type]={phone:paths,pad:{...paths,floating:paths.portrait}};
         }
         zip.file('config.yaml',JSON.stringify(config));
-        zip.file('classic-project.json',JSON.stringify({layouts,settings:Object.fromEntries(scratchSettings().map(el=>[el.id,el.value])),tools:[...toolbarChanges],added:addedTools,swipes:swipeData,hints:hintSymbolsData}));
+        zip.file('classic-project.json',JSON.stringify({layouts,settings:Object.fromEntries(scratchSettings().map(el=>[el.id,el.value])),toolbar:appliedTools || [],swipes:swipeData,hints:hintSymbolsData}));
         const url=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE'}));
         const a=document.createElement('a');a.href=url;a.download='大易自訂鍵盤.cskin';document.body.append(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);

@@ -1,6 +1,6 @@
 // 元書讀取 config.yaml 指向的鍵盤檔。Jsonnet 是皮膚作者使用的來源。
 const phoneLayouts = new Map();
-const toolbarChanges = new Map();
+
 const appearanceChanges = new Set();
 const controls = ['keyGap', 'keyRadius', 'borderWidth', 'borderColor', 'globalFontSize'];
 const presets = {
@@ -47,48 +47,12 @@ function displayedSkin() {
 }
 function toolbarLabel(skin, id) {
     const style = skin?.[styleNames(skin[id]?.foregroundStyle)[0]];
-    return style?.text ?? ({'swirl.circle.righthalf.filled':'◐','chevron.down.circle':'⌄','face.smiling':'☺','number.square':'#'}[style?.systemImageName] ?? style?.systemImageName ?? '');
-}
-function renderToolbar(preview) {
-    const skin = displayedSkin();
-    const slots = skin ? nativeCells(skin.toolbarLayout) : [...initialSlots];
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;min-height:32px;color:'+ (document.getElementById('previewTheme').value==='dark'?'white':'#262830');
-    const editor = document.getElementById('toolbarEditor');
-    editor.replaceChildren();
-    const nativeCount = slots.length;
-    slots.push(...addedTools.map(()=>null));
-    slots.forEach((id, index) => {
-        const original = index >= nativeCount ? '' : skin ? toolbarLabel(skin,id) : presets[id][1];
-        const selection = index >= nativeCount ? addedTools[index-nativeCount] : toolbarChanges.get(index);
-        const label = document.createElement('button');
-        label.type='button';label.title='編輯第 '+(index+1)+' 格';
-        label.onclick=()=>editTool(index);
-        label.style.cssText = 'flex:1;min-width:0;text-align:center;color:inherit;border:0;background:none;cursor:pointer';
-        label.textContent = selection ? toolDefinition(selection)[1] : original;
-        row.append(label);
-        const select = document.createElement('select');
-        select.ariaLabel = '工具列第 '+(index+1)+' 格';
-        select.add(new Option((index+1)+' · 原有（'+(original || '空位')+'）',''));
-        for (const [value,[title]] of Object.entries(presets)) select.add(new Option(title,value));
-        if (typeof selection==='object' && selection) select.add(new Option(selection[1],'custom'));
-        select.add(new Option('自行編輯…','edit'));
-        select.value = typeof selection==='object' && selection ? 'custom' : selection || '';
-        select.onchange = () => {
-            if (['edit','custom'].includes(select.value)) {editTool(index);return;}
-            if (index >= nativeCount) addedTools[index-nativeCount] = select.value || 'blank';
-            else if (select.value) toolbarChanges.set(index,select.value);
-            else toolbarChanges.delete(index);
-            renderPreview();
-        };
-        editor.append(select);
-    });
-    preview.append(row);
+    return style?.text ?? ({'star':'☆','globe':'🌐','text.bubble':'💬','doc.on.clipboard':'📋','swirl.circle.righthalf.filled':'◐','chevron.down.circle':'⌄','face.smiling':'☺','number.square':'#'}[style?.systemImageName] ?? style?.systemImageName ?? '');
 }
 async function readPhoneLayouts(zip) {
     phoneLayouts.clear();
-    toolbarChanges.clear();
-    addedTools.length=0;
+    appliedTools=null;
+    draftTools=null;
     appearanceChanges.clear();
     const names = Object.keys(zip.files).filter(p => !p.includes('__MACOSX'));
     const configPath = names.find(p => /(^|\/)config\.yaml$/.test(p));
@@ -147,7 +111,7 @@ function patchSkin(skin,mode,theme) {
 
 }
 async function writePhoneLayouts(zip) {
-    if (!phoneLayouts.size && (appearanceChanges.size || toolbarChanges.size))
+    if (!phoneLayouts.size && (appearanceChanges.size || appliedTools !== null))
         throw new Error('找不到 config.yaml 指定的 iPhone 鍵盤 YAML，無法套用外觀與工具列。');
     for (const [path,{skin,mode,theme}] of phoneLayouts) {
         const output = JSON.parse(JSON.stringify(skin));
