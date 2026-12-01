@@ -7,6 +7,7 @@ function editSkinInfo(){
 document.getElementById('infoForm').onsubmit=event=>{
     event.preventDefault();
     const name=document.getElementById('infoName').value.trim();
+    if(!validFolder(name)){alert('皮膚名稱不可空白、使用路徑分隔符號或保留字元。');return;}
     if(!name){document.getElementById('infoName').focus();return;}
     skinInfo={name,author:document.getElementById('infoAuthor').value.trim()};
     document.getElementById('infoDialog').close();
@@ -122,15 +123,8 @@ async function finishSkinPackage(zip){
     const ctx=canvas.getContext('2d');
     ctx.fillStyle='#fff';ctx.fillRect(0,0,996,770);ctx.fillStyle='#17202b';ctx.font='bold 44px sans-serif';
     ctx.fillText(skinInfo.name,24,62,948);ctx.font='27px sans-serif';ctx.fillText('作者：'+skinInfo.author,26,108,944);
-    const portrait=(config.pinyin?.phone || config.pinyin?.iPhone)?.portrait;
-    for(const theme of ['light','dark']){
-        const entry=zip.file(root+theme+'/'+portrait+'.yaml') || zip.file(root+'light/'+portrait+'.yaml');
-        if(!entry) throw Error('找不到中文豎屏配置，無法產生封面。');
-        drawDemoHalf(ctx,jsyaml.load(await entry.async('string')),theme==='dark');
-    }
-    zip.file(root+'demo.png',await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('無法建立 demo.png')),'image/png')));
     const settings=names.find(n=>n===root+'jsonnet/Settings.libsonnet');
-    const folder=root.replace(/\/$/,'').split('/').pop() || config.name;
+    const folder=config.name;
     const toolbarOverrides={};
     for(const type of ['pinyin','alphabetic']){
         const device=config[type]?.phone || config[type]?.iPhone || {};
@@ -144,7 +138,21 @@ async function finishSkinPackage(zip){
                     raw=raw.replaceAll('fileURL={skinFile}','fileURL='+encodeURIComponent(target));
                     zip.file(root+relative,raw);
                 }
-                const skin=jsyaml.load(raw),overlay={toolbarLayout:skin.toolbarLayout || []};
+                const skin=jsyaml.load(raw);
+                const mode=(stem===device.portrait?'portrait':'landscape')+(type==='pinyin'?'Pinyin':'En');
+                applyEditorGestures(skin,type,theme,mode);
+                zip.file(root+relative,JSON.stringify(skin));
+                const overlay={keyboardLayout:skin.keyboardLayout,toolbarLayout:skin.toolbarLayout || []};
+                // Include every named dependency of a resolved key, including conditional and popup styles.
+                const visit=value=>{
+                    if(Array.isArray(value)) value.forEach(visit);
+                    else if(value && typeof value==='object') Object.values(value).forEach(visit);
+                    else if(typeof value==='string' && Object.hasOwn(skin,value) && !Object.hasOwn(overlay,value)){
+                        overlay[value]=skin[value];visit(skin[value]);
+                    }
+                };
+                visit(overlay.keyboardLayout);
+                visit(overlay.toolbarLayout);
                 if(skin.toolbarHeight!==undefined) overlay.toolbarHeight=skin.toolbarHeight;
                 for(const id of nativeCells(overlay.toolbarLayout)){
                     if(!skin[id]) continue;
@@ -157,6 +165,13 @@ async function finishSkinPackage(zip){
             }
         }
     }
+    const portrait=(config.pinyin?.phone || config.pinyin?.iPhone)?.portrait;
+    for(const theme of ['light','dark']){
+        const entry=zip.file(root+theme+'/'+portrait+'.yaml') || zip.file(root+'light/'+portrait+'.yaml');
+        if(!entry) throw Error('找不到中文豎屏配置，無法產生封面。');
+        drawDemoHalf(ctx,jsyaml.load(await entry.async('string')),theme==='dark');
+    }
+    zip.file(root+'demo.png',await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('無法建立 demo.png')),'image/png')));
     // Old Dayi packages also generate the native config and keyboard files from main.jsonnet.
     const main=zip.file(root+'jsonnet/main.jsonnet');
     if(main){
@@ -170,4 +185,14 @@ async function finishSkinPackage(zip){
             zip.file(main.name,source.trimEnd()+'\n'+marker+'\n+ ('+build+')\n+ {"config.yaml":'+JSON.stringify(jsyaml.dump(config))+'}\n');
         }
     }
+    if(!validFolder(config.name)) throw Error('請在皮膚資訊填寫可作為目錄的名稱。');
+    const packaged=new JSZip();
+    for(const [name,entry] of Object.entries(zip.files)){
+        if(!entry.dir && name.startsWith(root))
+            packaged.file(config.name+'/'+name.slice(root.length),await entry.async('uint8array'));
+    }
+    return packaged;
+
 }
+
+function validFolder(name){return Boolean(name && name!=='.' && name!=='..' && !/[\\/:*?"<>|\x00-\x1f]/.test(name));}

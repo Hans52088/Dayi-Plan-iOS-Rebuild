@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261201.1（皮膚資訊與封面）</span>
+            <span class="version-badge">Ver 261201.2（皮膚資訊與封面）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -851,14 +851,12 @@
             }
             
             await writePhoneLayouts(newZip);
-            await finishSkinPackage(newZip);
+            const packaged=await finishSkinPackage(newZip);
             // Generate zip Blob
-            const content = await newZip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
+            const content = await packaged.generateAsync({ type: 'blob', mimeType: 'application/zip' });
             
             // Keep .cskin extension for users that have systems correctly preserving names
-            let fileName = cskinOriginalName || 'exported.cskin';
-            if (!fileName.endsWith('.cskin')) fileName += '.cskin';
-            
+            const fileName=skinInfo.name+'.cskin';
             const blob = new Blob([content], { type: 'application/octet-stream' });
             const blobUrl = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -878,7 +876,7 @@
             const statusDiv = document.getElementById('cskinStatus');
             statusDiv.innerHTML += `<div style="margin-top:15px; padding:10px; background:var(--bg-secondary); border-radius:8px;">
                 ✅ 準備就緒！如果自動下載的檔案變成亂碼或無法開啟，請對右方連結<strong style="color:var(--primary-color)">按右鍵 -> 下載連結檔案 (儲存連結為)</strong>：
-                <a href="${blobUrl}" download="${fileName}" style="color:var(--primary-color); font-weight:bold; text-decoration:underline;">📥 下載 ${fileName}</a>
+                <a href="${blobUrl}" download="${escapeKeyValue(fileName)}" style="color:var(--primary-color); font-weight:bold; text-decoration:underline;">📥 下載 ${escapeKeyValue(fileName)}</a>
             </div>`;
             
             btn.innerText = '✅ 匯出成功！';
@@ -1032,10 +1030,11 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261201.1"></script>
-    <script src="skin-package.js?v=261201.1"></script>
+    <script src="skin-controls.js?v=261201.2"></script>
+    <script src="native-gestures.js?v=261201.2"></script>
+    <script src="skin-package.js?v=261201.2"></script>
     <script src="classic-base.js"></script>
-    <script src="classic-design.js?v=261201.1"></script>
+    <script src="classic-design.js?v=261201.2"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
     <script src="js_part2.js?v=260421-0817"></script>

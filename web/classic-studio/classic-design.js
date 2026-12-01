@@ -264,8 +264,8 @@ async function exportScratch() {
         }
         zip.file('config.yaml',JSON.stringify(config));
         zip.file('classic-project.json',JSON.stringify({layouts,settings:Object.fromEntries(scratchSettings().map(el=>[el.id,el.value])),toolbars:appliedTools,swipes:swipeData,hints:hintSymbolsData}));
-        await finishSkinPackage(zip);
-        const url=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE'}));
+        const packaged=await finishSkinPackage(zip);
+        const url=URL.createObjectURL(await packaged.generateAsync({type:'blob',compression:'DEFLATE'}));
         const a=document.createElement('a');a.href=url;a.download=skinInfo.name+'.cskin';document.body.append(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
     }catch(error){alert('匯出失敗：'+error.message);}

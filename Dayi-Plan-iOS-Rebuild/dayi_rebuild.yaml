@@ -3,6 +3,7 @@ engine:
   processors:
     - ascii_composer
     - lua_processor@*dayi_homophones*processor
+    - recognizer
     - key_binder
     - speller
     - punctuator
@@ -11,10 +12,12 @@ engine:
     - express_editor
   segmentors:
     - ascii_segmentor
+    - matcher
     - abc_segmentor
     - punct_segmentor
     - fallback_segmentor
   translators:
+    - lua_translator@*liu_datetime
     - punct_translator
     - table_translator
   filters:
@@ -128,3 +131,7 @@ punctuator:
     "]" : [ 」, 】, 》, 〕, ］ ]
     "{" : [ 『, 〖, 〈, ｛ ]
     "}" : [ 』, 〗, 〉, ｝ ]
+
+recognizer:
+  patterns:
+    extended_mode: "^`(`(/[0-9]{0,2})?)?$"
