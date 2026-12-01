@@ -41,6 +41,7 @@ function mainStyles(value) {
     return styleNames(value).filter(name => !/(?:Up|Down|Swipe|Hint).*Style/i.test(name) || /Uppercased/i.test(name));
 }
 function displayedSkin() {
+    if(scratchProject) return null;
     const theme = document.getElementById('previewTheme').value;
     return [...phoneLayouts.values()].find(item => item.mode === currentMode && item.theme === theme)?.skin;
 }
@@ -50,25 +51,33 @@ function toolbarLabel(skin, id) {
 }
 function renderToolbar(preview) {
     const skin = displayedSkin();
-    const slots = skin ? nativeCells(skin.toolbarLayout) : initialSlots;
+    const slots = skin ? nativeCells(skin.toolbarLayout) : [...initialSlots];
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;min-height:32px;color:'+ (document.getElementById('previewTheme').value==='dark'?'white':'#262830');
     const editor = document.getElementById('toolbarEditor');
     editor.replaceChildren();
+    const nativeCount = slots.length;
+    slots.push(...addedTools.map(()=>null));
     slots.forEach((id, index) => {
-        const original = skin ? toolbarLabel(skin,id) : presets[id][1];
-        const selection = toolbarChanges.get(index);
-        const label = document.createElement('span');
-        label.style.cssText = 'flex:1;text-align:center';
-        label.textContent = selection ? presets[selection][1] : original;
+        const original = index >= nativeCount ? '' : skin ? toolbarLabel(skin,id) : presets[id][1];
+        const selection = index >= nativeCount ? addedTools[index-nativeCount] : toolbarChanges.get(index);
+        const label = document.createElement('button');
+        label.type='button';label.title='編輯第 '+(index+1)+' 格';
+        label.onclick=()=>editTool(index);
+        label.style.cssText = 'flex:1;min-width:0;text-align:center;color:inherit;border:0;background:none;cursor:pointer';
+        label.textContent = selection ? toolDefinition(selection)[1] : original;
         row.append(label);
         const select = document.createElement('select');
         select.ariaLabel = '工具列第 '+(index+1)+' 格';
         select.add(new Option((index+1)+' · 原有（'+(original || '空位')+'）',''));
         for (const [value,[title]] of Object.entries(presets)) select.add(new Option(title,value));
-        select.value = selection || '';
+        if (typeof selection==='object' && selection) select.add(new Option(selection[1],'custom'));
+        select.add(new Option('自行編輯…','edit'));
+        select.value = typeof selection==='object' && selection ? 'custom' : selection || '';
         select.onchange = () => {
-            if (select.value) toolbarChanges.set(index,select.value);
+            if (['edit','custom'].includes(select.value)) {editTool(index);return;}
+            if (index >= nativeCount) addedTools[index-nativeCount] = select.value || 'blank';
+            else if (select.value) toolbarChanges.set(index,select.value);
             else toolbarChanges.delete(index);
             renderPreview();
         };
@@ -79,6 +88,7 @@ function renderToolbar(preview) {
 async function readPhoneLayouts(zip) {
     phoneLayouts.clear();
     toolbarChanges.clear();
+    addedTools.length=0;
     appearanceChanges.clear();
     const names = Object.keys(zip.files).filter(p => !p.includes('__MACOSX'));
     const configPath = names.find(p => /(^|\/)config\.yaml$/.test(p));
@@ -88,7 +98,7 @@ async function readPhoneLayouts(zip) {
     for (const theme of ['light','dark']) {
         for (const [type,suffix] of [['pinyin','Pinyin'],['alphabetic','En']]) {
             for (const orientation of ['portrait','landscape']) {
-                const name = config[type]?.iPhone?.[orientation];
+                const name = (config[type]?.phone || config[type]?.iPhone)?.[orientation];
                 const path = root+theme+'/'+name+'.yaml';
                 if (!zip.file(path)) continue;
                 const skin = jsyaml.load(await zip.file(path).async('string'));
@@ -133,20 +143,8 @@ function patchSkin(skin,mode,theme) {
         if (size) for (const prop of ['foregroundStyle','uppercasedStateForegroundStyle','capsLockedStateForegroundStyle'])
             for (const name of mainStyles(button[prop])) if (skin[name]) skin[name].fontSize = size;
     }
-    const cells = (skin.toolbarLayout || []).flatMap(row => row.HStack?.subviews || []);
-    for (const [index,preset] of toolbarChanges) {
-        const slot = cells[index];
-        if (!slot) continue;
-        const [,text,action] = presets[preset];
-        const id = 'dayiStudioToolbar'+index;
-        const old = skin[slot.Cell];
-        skin[id] = {size:old?.size || {width:'1/'+cells.length},foregroundStyle:id+'Style'};
-        if (old?.backgroundStyle) skin[id].backgroundStyle = old.backgroundStyle;
-        if (action) skin[id].action = action;
-        const color = theme==='dark'?'#FFFFFF':'#262830';
-        skin[id+'Style'] = {buttonStyleType:'text',fontSize:16,text,normalColor:color,highlightColor:color};
-        slot.Cell = id;
-    }
+    applyToolbar(skin,theme);
+
 }
 async function writePhoneLayouts(zip) {
     if (!phoneLayouts.size && (appearanceChanges.size || toolbarChanges.size))

@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 260421-2228 (Globe Shift Action Fix)</span>
+            <span class="version-badge">Ver 261130.1（自訂工具列與空白建盤）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -305,7 +305,7 @@
             </div>
             <div class="cskin-actions">
                 <button class="btn btn-orange btn-sm" id="cskinUploadBtn" onclick="document.getElementById('cskinFileInput').click()">📂 選擇 .cskin</button>
-                <button class="btn btn-green btn-sm" id="cskinExportBtn" onclick="exportCskin()" style="display:none">💾 匯出 .cskin</button>
+                <button class="btn btn-green btn-sm" id="cskinExportBtn" onclick="exportCskin()">💾 匯出 .cskin</button>
             </div>
             <input type="file" id="cskinFileInput" hidden accept=".cskin,.zip">
         </div>
@@ -343,7 +343,8 @@
                     </div>
 
                     <details class="ios-card"><summary>工具列設定</summary>
-                        <p>由左至右選擇各格功能。選「空位」可保留間隔。</p>
+                        <p>點選預覽中的工具鍵可編輯名稱與動作。</p>
+                        <button class="btn btn-blue" type="button" onclick="editTool(null)">＋ 新增自訂工具</button>
                         <div id="toolbarEditor" class="style-grid"></div>
                     </details>
                     <!-- Color settings -->
@@ -685,7 +686,9 @@
                 loadedCount++;
             }
             
+            scratchProject=false;
             await readPhoneLayouts(cskinZip);
+            await restoreScratch(cskinZip);
             renderEditor();
             renderPreview();
             // Update UI
@@ -712,7 +715,7 @@
     }
     
     async function exportCskin() {
-        if (!cskinZip) { alert('請先匯入一個 .cskin 檔案！'); return; }
+        if (!cskinZip || scratchProject) return exportScratch();
         
         const btn = document.getElementById('cskinExportBtn');
         const origText = btn.innerText;
@@ -915,15 +918,15 @@
             const kBox=div.querySelector(`#keys-${rIdx}`);
             row.keys.forEach((key,kIdx)=>{
                 const kRow=document.createElement('div');kRow.className='key-input-row';
-                const safeCode=String(key.code||'').replace(/'/g,"&#39;");
-                const safeOutCode=String(key.outCode||'').replace(/'/g,"&#39;");
+                const safeCode=escapeKeyValue(key.code);
+                const safeOutCode=escapeKeyValue(key.outCode);
                 let optionsHTML=dropdownOptions.map(opt=>`<option value="${opt.val}" ${safeOutCode.toUpperCase()===opt.val?'selected':''}>${opt.label}</option>`).join('');
                 let sfEmoji='';if(safeCode.startsWith('sf:')){let iName=safeCode.slice(3);sfEmoji=typeof sfSymbolEmojiMap!=='undefined'?sfSymbolEmojiMap[iName]||'❖':'❖';}
                 kRow.innerHTML=`<div class="drag-handle" style="cursor:grab; display:flex; align-items:center; justify-content:center; color:var(--text-tertiary); font-size:18px;">☰</div><select onchange="updateKey(${rIdx},${kIdx},'type',this.value,this);renderEditor();" style="width:100%;padding:0 4px;font-size:12px;">${optionsHTML}</select><input type="text" class="out-code-input" style="width:100%;padding:4px;" value="${safeOutCode}" placeholder="如:e" oninput="updateKey(${rIdx},${kIdx},'outCode',this.value,this)"><div style="display:flex;gap:2px;align-items:center;width:100%;"><div class="sf-input-container" style="flex:1;min-width:0;height:36px;display:flex;align-items:center;padding:0 6px;background:var(--card-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);"><div class="sf-preview-box" style="width:18px;height:18px;font-size:13px;border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${sfEmoji}</div><input type="text" class="code-input" style="flex:1;min-width:0;width:100%;background:transparent;border:none;padding:0 4px;font-size:13px;height:100%;" value="${safeCode}" placeholder="如:E" oninput="updateKey(${rIdx},${kIdx},'code',this.value,this);"></div><button class="btn btn-ghost btn-sm" style="padding:0;width:20px;height:24px;min-width:20px;" onclick="openIconModalT1(${rIdx},${kIdx})" title="選擇庫">🔍</button></div><button class="btn btn-orange btn-sm" style="width:100%;padding:0;font-size:12px;height:32px;" onclick="autoWidth(${rIdx},${kIdx})" title="Auto Width">A</button><input type="number" step="0.01" value="${key.width}" style="width:100%;padding:2px;" oninput="updateKey(${rIdx},${kIdx},'width',this.value,this);updateSum(${rIdx});"><div class="color-cell" style="padding:0;background:transparent;border:none;width:100%;gap:2px;"><input type="color" class="color-picker" style="width:28px!important;height:28px!important;" value="${key.color}" oninput="updateKey(${rIdx},${kIdx},'color',this.value,this);"><input type="text" class="hex-input" style="width:calc(100% - 32px)!important;font-size:11px!important;padding:2px;" value="${(key.color||'#000000').toUpperCase()}" oninput="updateKey(${rIdx},${kIdx},'color',this.value,this);"></div><input type="number" value="${key.fontSize}" style="width:100%;padding:2px;" oninput="updateKey(${rIdx},${kIdx},'fontSize',this.value,this)"><button class="btn btn-red btn-sm" style="width:28px;height:28px;padding:0;" onclick="removeKSync(${rIdx},${kIdx})">×</button>`;
                 kBox.appendChild(kRow);
             });
             container.appendChild(div);updateSum(rIdx);
-            new Sortable(kBox, {
+            if (typeof Sortable === "function") new Sortable(kBox, {
                 handle: '.drag-handle',
                 animation: 150,
                 onEnd: function (evt) {
@@ -989,8 +992,26 @@
         return `${prefix}Button`;
     }
     </script>
+    <dialog id="toolDialog" style="max-width:92vw;padding:20px;border-radius:12px">
+      <form method="dialog" id="toolForm" style="display:grid;gap:10px">
+        <strong>編輯工具列按鍵</strong>
+        <label>按鍵文字 <input id="toolLabel" required placeholder="例如：常用語"></label>
+        <label>動作類型 <select id="toolType">
+          <option value="shortcutCommand">元書快捷指令</option><option value="rimeOption">切換 Rime 選項</option>
+          <option value="keyboardType">切換鍵盤</option><option value="symbol">直接輸入文字</option>
+          <option value="character">送出字根</option><option value="switchRimeSchema">切換輸入方案</option>
+          <option value="native">原生動作名稱</option><option value="json">自訂動作 JSON</option>
+        </select></label>
+        <label>動作內容 <input id="toolValue" required placeholder="例如：#showPhraseView"></label>
+        <div><button type="button" onclick="toolDialog.close()">取消</button>
+        <button id="toolDelete" type="button" onclick="deleteTool()">移除</button>
+        <button type="submit">儲存</button></div>
+      </form>
+    </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js"></script>
+    <script src="skin-controls.js?v=261130.1"></script>
+    <script src="classic-base.js"></script>
+    <script src="classic-design.js?v=261130.1"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
     <script src="js_part2.js?v=260421-0817"></script>
