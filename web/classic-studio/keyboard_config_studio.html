@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261130.4（工具列編輯）</span>
+            <span class="version-badge">Ver 261201.1（皮膚資訊與封面）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -304,6 +304,7 @@
                 <div class="cskin-status" id="cskinStatus"></div>
             </div>
             <div class="cskin-actions">
+                <button class="btn btn-ghost btn-sm" onclick="editSkinInfo()">編輯皮膚資訊</button>
                 <button class="btn btn-orange btn-sm" id="cskinUploadBtn" onclick="document.getElementById('cskinFileInput').click()">📂 選擇 .cskin</button>
                 <button class="btn btn-green btn-sm" id="cskinExportBtn" onclick="exportCskin()">💾 匯出 .cskin</button>
             </div>
@@ -352,6 +353,8 @@
                         <div id="toolbarEditor" style="display:grid;gap:5px;margin-bottom:10px"></div>
                         <button id="toolAdd" class="btn btn-blue" type="button" onclick="editTool(null)">＋ 新增工具</button>
                         <button id="blankAdd" class="btn btn-ghost" type="button" onclick="addBlank()">＋ 空白佔位</button>
+                        <button class="btn btn-ghost" type="button" onclick="changeTools(list=>list.splice(0))">清空</button>
+                        <button class="btn btn-ghost" type="button" onclick="restoreToolbarDefaults()">還原預設</button>
                         <button id="toolsApply" class="btn btn-green" type="button" onclick="commitTools()">套用工具列</button>
                     </section>
                     <!-- Color settings -->
@@ -848,6 +851,7 @@
             }
             
             await writePhoneLayouts(newZip);
+            await finishSkinPackage(newZip);
             // Generate zip Blob
             const content = await newZip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
             
@@ -1000,20 +1004,26 @@
         return `${prefix}Button`;
     }
     </script>
-    <dialog id="toolDialog" style="max-width:92vw;padding:20px;border-radius:12px">
+    <dialog id="infoDialog" style="padding:24px;border-radius:12px;max-width:90vw">
+      <form id="infoForm" method="dialog" style="display:grid;gap:12px"><strong>皮膚資訊</strong>
+        <label>皮膚名稱 <input id="infoName" required></label><label>作者 <input id="infoAuthor"></label>
+        <div><button type="button" onclick="document.getElementById('infoDialog').close()">取消</button> <button type="submit">確認</button></div>
+      </form>
+    </dialog>
+    <dialog id="toolDialog" style="max-height:88vh;overflow:auto;max-width:92vw;padding:20px;border-radius:12px">
       <form method="dialog" id="toolForm" style="display:grid;gap:10px">
         <strong>編輯工具列按鍵</strong>
-        <label>功能 <select id="toolPreset"></select></label>
+        <div id="toolPalette"></div><label>功能 <select id="toolPreset"></select></label>
         <label>顯示方式 <select id="toolIcon"><option value="">自行輸入符號或文字</option>
           <option value="globe">地球 🌐</option><option value="star">星號 ☆</option>
           <option value="text.bubble">對話 💬</option><option value="doc.on.clipboard">剪貼簿 📋</option>
           <option value="face.smiling">表情 ☺</option><option value="number.square">符號 #</option></select></label>
         <label>顯示符號或文字 <input id="toolLabel" required placeholder="例如：常用語"></label>
         <label>動作類型 <select id="toolType">
-          <option value="shortcutCommand">元書快捷指令</option><option value="rimeOption">切換 Rime 選項</option>
+          <option value="shortcut">元書快捷指令</option><option value="shortcutCommand">舊版快捷指令</option><option value="rimeOption">切換 Rime 選項</option>
           <option value="keyboardType">切換鍵盤</option><option value="symbol">直接輸入文字</option>
           <option value="character">送出字根</option><option value="switchRimeSchema">切換輸入方案</option>
-          <option value="native">原生動作名稱</option><option value="json">自訂動作 JSON</option>
+          <option value="openURL">開啟元書網址</option><option value="native">原生動作名稱</option><option value="json">自訂動作 JSON</option>
         </select></label>
         <label>動作內容 <input id="toolValue" required placeholder="例如：#showPhraseView"></label>
         <div><button type="button" onclick="toolDialog.close()">取消</button>
@@ -1022,9 +1032,10 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261130.4"></script>
+    <script src="skin-controls.js?v=261201.1"></script>
+    <script src="skin-package.js?v=261201.1"></script>
     <script src="classic-base.js"></script>
-    <script src="classic-design.js?v=261130.4"></script>
+    <script src="classic-design.js?v=261201.1"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
     <script src="js_part2.js?v=260421-0817"></script>

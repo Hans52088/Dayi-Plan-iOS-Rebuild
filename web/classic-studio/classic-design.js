@@ -18,6 +18,9 @@ function limitTools(items,isBlank) {
 }
 function currentTools(skin,language=toolbarLanguage()) {
     if(appliedTools[language]!==null) return appliedTools[language];
+    return importedToolbar(skin);
+}
+function importedToolbar(skin){
     const ids=nativeCells(skin?.toolbarLayout);
     return limitTools(ids.map(id=>({id,fallback:['',toolbarLabel(skin,id),skin[id]?.action,skin[styleNames(skin[id]?.foregroundStyle)[0]]?.systemImageName]})),item=>!item.fallback[2] && !item.fallback[1]);
 }
@@ -68,6 +71,11 @@ function addBlank(){if(workingTools().length<MAX_TOOLS) changeTools(list=>list.p
 function deleteTool(){
     changeTools(list=>list.splice(editingSlot,1));
     field('toolDialog').close();
+}
+function restoreToolbarDefaults(){
+    const skin=displayedSkin();
+    const defaults=skin ? importedToolbar(skin) : initialSlots;
+    changeTools(list=>list.splice(0,list.length,...defaults));
 }
 function commitTools(){
     appliedTools[toolbarLanguage()]=workingTools().slice(0,MAX_TOOLS);
@@ -256,8 +264,9 @@ async function exportScratch() {
         }
         zip.file('config.yaml',JSON.stringify(config));
         zip.file('classic-project.json',JSON.stringify({layouts,settings:Object.fromEntries(scratchSettings().map(el=>[el.id,el.value])),toolbars:appliedTools,swipes:swipeData,hints:hintSymbolsData}));
+        await finishSkinPackage(zip);
         const url=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE'}));
-        const a=document.createElement('a');a.href=url;a.download='大易自訂鍵盤.cskin';document.body.append(a);a.click();a.remove();
+        const a=document.createElement('a');a.href=url;a.download=skinInfo.name+'.cskin';document.body.append(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
     }catch(error){alert('匯出失敗：'+error.message);}
 }

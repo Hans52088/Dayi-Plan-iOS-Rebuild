@@ -56,8 +56,10 @@ async function readPhoneLayouts(zip) {
     appearanceChanges.clear();
     const names = Object.keys(zip.files).filter(p => !p.includes('__MACOSX'));
     const configPath = names.find(p => /(^|\/)config\.yaml$/.test(p));
+    skinInfo={name:'大易自訂鍵盤',author:''};
     if (!configPath) return;
     const config = jsyaml.load(await zip.file(configPath).async('string'));
+    skinInfo={name:String(config.name || skinInfo.name),author:String(config.author || '')};
     const root = configPath.slice(0,-'config.yaml'.length);
     for (const theme of ['light','dark']) {
         for (const [type,suffix] of [['pinyin','Pinyin'],['alphabetic','En']]) {
