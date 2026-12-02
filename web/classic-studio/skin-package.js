@@ -102,7 +102,12 @@ function drawDemoHalf(ctx,skin,dark){
             ctx.beginPath();ctx.roundRect(x+gap,y+gap,width-2*gap,height-2*gap,Math.min(width/4,height/4,(bg.cornerRadius ?? 6)*2));
             ctx.fillStyle=paint(bg.normalColor,dark?'#414246':'#fafafa');ctx.fill();
             if(bg.borderSize){ctx.lineWidth=bg.borderSize*2;ctx.strokeStyle=paint(bg.normalBorderColor,ink);ctx.stroke();}
-            for(const name of styleNames(cell.foregroundStyle)){
+            // The cover shows the Dayi schema in both themes.
+            let foreground=cell.foregroundStyle;
+            if(cell.action==='space' && Array.isArray(foreground)){
+                foreground=foreground.filter(ref=>!(ref?.conditionKey==='rime$is_easy_en' && ref.conditionValue===true));
+            }
+            for(const name of styleNames(foreground)){
                 const s=skin[name];if(!s) continue;
                 ctx.fillStyle=paint(s.normalColor,ink);ctx.font=Math.min(height*.58,(Number(s.fontSize)||18)*2)+'px sans-serif';
                 ctx.fillText(displayGlyph(s),x+width*(s.center?.x ?? .5),y+height*(s.center?.y ?? .5),Math.max(1,width-2*gap));
