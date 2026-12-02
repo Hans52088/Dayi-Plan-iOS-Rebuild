@@ -127,7 +127,12 @@ async function finishSkinPackage(zip){
     const canvas=document.createElement('canvas');canvas.width=996;canvas.height=770;
     const ctx=canvas.getContext('2d');
     ctx.fillStyle='#fff';ctx.fillRect(0,0,996,770);ctx.fillStyle='#17202b';ctx.font='bold 44px sans-serif';
-    ctx.fillText(skinInfo.name,24,62,948);ctx.font='27px sans-serif';ctx.fillText('作者：'+skinInfo.author,26,108,944);
+    ctx.fillText(skinInfo.name,24,62,495);
+    ctx.font='27px sans-serif';
+    ctx.fillText('作者：'+skinInfo.author,26,108,493);
+    ctx.font='bold 23px sans-serif';
+    ctx.fillText('FB粉絲專頁：大易輸入法同學會',545,78,427);
+    ctx.fillText('line社群：iOS大易輸入法同學會',545,115,427);
     const settings=names.find(n=>n===root+'jsonnet/Settings.libsonnet');
     const folder=config.name;
     const toolbarOverrides={};
