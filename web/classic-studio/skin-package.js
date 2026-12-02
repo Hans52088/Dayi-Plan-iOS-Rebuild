@@ -17,7 +17,7 @@ const shortcut=value=>({shortcut:value});
 const commonTools=[
     ['blank','空白佔位','⬚',null],['panel','設定面板','◐',{floatKeyboardType:'panel'},'swirl.circle.righthalf.filled'],
     ['hide','收折鍵盤','⌄','dismissKeyboard','chevron.down.circle'],['english','中英切換','英',{rimeOption:'ascii_mode'}],
-    ['script','簡繁切換','簡',{rimeOption:'simplification'}],['translate','中譯英','譯',{rimeOption:'zh_to_en'}],
+    ['script','簡繁切換','简',{rimeOption:'simplification'}],['translate','中譯英','譯',{rimeOption:'zh_to_en'}],
     ['phrase','常用語面板','♡',shortcut('#showPhraseView'),'heart.square'],['clipboard','剪貼簿面板','◇',shortcut('#showPasteboardView'),'tag.square'],
     ['symbols','符號鍵盤','#',{keyboardType:'symbolic'},'number.square'],['emoji','Emoji 鍵盤','☺',{keyboardType:'emojis'},'face.smiling'],
     ['digits','數字鍵盤','123',{keyboardType:'numeric'},'numbers.rectangle']
@@ -141,6 +141,7 @@ async function finishSkinPackage(zip){
                 const skin=jsyaml.load(raw);
                 const mode=(stem===device.portrait?'portrait':'landscape')+(type==='pinyin'?'Pinyin':'En');
                 applyEditorGestures(skin,type,theme,mode);
+                applyKeyboardPalette(skin,mode,theme);
                 zip.file(root+relative,JSON.stringify(skin));
                 const overlay={keyboardLayout:skin.keyboardLayout,toolbarLayout:skin.toolbarLayout || []};
                 // Include every named dependency of a resolved key, including conditional and popup styles.
@@ -151,6 +152,9 @@ async function finishSkinPackage(zip){
                         overlay[value]=skin[value];visit(skin[value]);
                     }
                 };
+                for(const key of ['keyboardStyle','toolbarStyle']){
+                    if(skin[key]) {overlay[key]=skin[key];visit(skin[key]);}
+                }
                 visit(overlay.keyboardLayout);
                 visit(overlay.toolbarLayout);
                 if(skin.toolbarHeight!==undefined) overlay.toolbarHeight=skin.toolbarHeight;

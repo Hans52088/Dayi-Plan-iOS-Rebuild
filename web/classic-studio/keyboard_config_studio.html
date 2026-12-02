@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261201.2（皮膚資訊與封面）</span>
+            <span class="version-badge">Ver 261201.3（夜間配色與下滑標示）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -976,13 +976,11 @@
         const preview=document.getElementById('kbPreview');const data=layouts[currentMode];
         const hMode=document.getElementById('heightMode').value;const hIn=document.getElementById('heightInput').value;
         const gap=controlNumber('keyGap');
-        const pTheme=document.getElementById('previewTheme').value;const dmMode=document.getElementById('darkModeHandling').value;
-        let curKbBg,curDefC,curKeyBg,curSysBg,curEnterBg,curEnterText;
-        if(pTheme==='dark'){if(dmMode==='custom'){curKbBg=document.getElementById('kbBgHexD').value||'#1C1C1E';curDefC=document.getElementById('defKeyHexD').value||'#FFFFFF';curKeyBg=document.getElementById('keyBgHexD').value||'#4A4A4C';curSysBg=document.getElementById('sysKeyHexD').value||'#2C2C2E';curEnterBg=document.getElementById('enterBgHexD').value||'#0A60FE';curEnterText=document.getElementById('enterTextHexD').value||'#FFFFFF';}else if(dmMode==='system'){curKbBg='#1C1C1E';curDefC='#FFFFFF';curKeyBg='#4A4A4C';curSysBg='#2C2C2E';curEnterBg='#0A60FE';curEnterText='#FFFFFF';}else{curKbBg=document.getElementById('kbBgHex').value;curDefC=document.getElementById('defKeyHex').value;curKeyBg=document.getElementById('keyBgHex').value;curSysBg=document.getElementById('sysKeyHex').value;curEnterBg=document.getElementById('enterBgHex').value;curEnterText=document.getElementById('enterTextHex').value;}}else{curKbBg=document.getElementById('kbBgHex').value;curDefC=document.getElementById('defKeyHex').value;curKeyBg=document.getElementById('keyBgHex').value;curSysBg=document.getElementById('sysKeyHex').value;curEnterBg=document.getElementById('enterBgHex').value;curEnterText=document.getElementById('enterTextHex').value;}
-        const lightDefC=document.getElementById('defKeyHex').value;
+        const palette=keyboardPalette(document.getElementById('previewTheme').value);
+        const curKbBg=palette.board;
         preview.style.width=document.getElementById('kbWidthPerc').value+'%';preview.style.backgroundColor=curKbBg;preview.style.gap=gap+'px';preview.innerHTML=''; renderToolbar(preview);
         const rowC=data.rows.length;let h=hMode==='total'?(hIn-(gap*(rowC-1)))/rowC:hIn;
-        data.rows.forEach(row=>{const rDiv=document.createElement('div');rDiv.className='keyboard-row-preview';rDiv.style.height=h+'px';rDiv.style.gap=gap+'px';row.keys.forEach(key=>{const k=document.createElement('div');k.className='preview-key';const rawCode=String(key.code||key.outCode||'');const upperCode=rawCode.toUpperCase();let dChar=symbolMap[upperCode]!==undefined?symbolMap[upperCode]:rawCode;if(rawCode.startsWith('sf:')){let iN=rawCode.slice(3);dChar=typeof sfSymbolEmojiMap!=='undefined'?sfSymbolEmojiMap[iN]||'❖':'❖';}k.innerText=dChar;k.style.border=controlNumber('borderWidth')+'px solid '+document.getElementById('borderColor').value;k.style.width=(key.width*100)+'%';k.style.fontSize=key.fontSize+'px';k.style.borderRadius=document.getElementById('keyRadius').value+'px';const isEnter=['ENTER','↵','RETURN'].includes(String(key.outCode||key.code||'').toUpperCase());const isSys=systemKeys.includes(String(key.outCode||key.code||'').toUpperCase());let keyHex=(key.color||'').toUpperCase();let displayColor;if(keyHex===lightDefC||keyHex===''||keyHex==='#000000'){displayColor=curDefC;}else{displayColor=key.color;}if(isEnter){k.style.backgroundColor=curEnterBg;k.style.color=curEnterText;}else if(isSys){k.style.backgroundColor=curSysBg;k.style.color=displayColor;}else{k.style.backgroundColor=curKeyBg;k.style.color=displayColor;}rDiv.appendChild(k);});preview.appendChild(rDiv);});
+        data.rows.forEach(row=>{const rDiv=document.createElement('div');rDiv.className='keyboard-row-preview';rDiv.style.height=h+'px';rDiv.style.gap=gap+'px';row.keys.forEach(key=>{const k=document.createElement('div');k.className='preview-key';const rawCode=String(key.code||key.outCode||'');const upperCode=rawCode.toUpperCase();let dChar=symbolMap[upperCode]!==undefined?symbolMap[upperCode]:rawCode;if(rawCode.startsWith('sf:')){let iN=rawCode.slice(3);dChar=typeof sfSymbolEmojiMap!=='undefined'?sfSymbolEmojiMap[iN]||'❖':'❖';}k.innerText=dChar;k.style.border=controlNumber('borderWidth')+'px solid '+document.getElementById('borderColor').value;k.style.width=(key.width*100)+'%';k.style.fontSize=key.fontSize+'px';k.style.borderRadius=document.getElementById('keyRadius').value+'px';const colors=keyPaint(key,palette);k.style.backgroundColor=colors.background;k.style.color=colors.text;rDiv.appendChild(k);});preview.appendChild(rDiv);});
     }
 
     function updateKey(r,k,f,v,el){const val=(f==='width'||f==='fontSize')?parseFloat(v):v;const targets=getSyncTargets(currentMode);targets.forEach(m=>{if(layouts[m].rows[r]&&layouts[m].rows[r].keys[k]){let keyObj=layouts[m].rows[r].keys[k];if(f==='type'){keyObj.outCode=val;let vU=val.toUpperCase().replace('SHORTCUT_','SHORT_');keyObj.code=cmdToSfMapT1[vU]||val;}else if(f==='outCode'){if(!keyObj.code){keyObj.code=val;if(el&&currentMode===m){let ci=el.parentElement.querySelector('.code-input');if(ci)ci.value=val;}}keyObj.outCode=val;}else if(f==='code'){if(!keyObj.outCode){keyObj.outCode=val;if(el&&currentMode===m){let oi=el.parentElement.querySelector('.out-code-input');if(oi)oi.value=val;}}keyObj.code=val;if(el&&currentMode===m){let pb=el.parentElement.querySelector('.sf-preview-box');if(pb){let sfEmoji='';if(val.startsWith('sf:')){let iN=val.slice(3);sfEmoji=typeof sfSymbolEmojiMap!=='undefined'?sfSymbolEmojiMap[iN]||'❖':'❖';}pb.innerText=sfEmoji;}}}else{keyObj[f]=val;if(f==='fontSize')keyObj.fontEdited=true;if(f==='color'&&el&&currentMode===m){const parent=el.parentElement;if(parent){const picker=parent.querySelector('.color-picker');const hex=parent.querySelector('.hex-input');if(picker&&picker!==el)picker.value=val.toLowerCase();if(hex&&hex!==el)hex.value=val.toUpperCase();}}}}});renderPreview();}
@@ -1030,11 +1028,11 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261201.2"></script>
-    <script src="native-gestures.js?v=261201.2"></script>
-    <script src="skin-package.js?v=261201.2"></script>
+    <script src="skin-controls.js?v=261201.3"></script>
+    <script src="native-gestures.js?v=261201.3"></script>
+    <script src="skin-package.js?v=261201.3"></script>
     <script src="classic-base.js"></script>
-    <script src="classic-design.js?v=261201.2"></script>
+    <script src="classic-design.js?v=261201.3"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
     <script src="js_part2.js?v=260421-0817"></script>

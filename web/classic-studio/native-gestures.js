@@ -36,6 +36,16 @@ function applyEditorGestures(skin,type,theme,mode){
                     center:{x:direction==='up'?.24:.76,y:vertical},fontSize:node.fontSize ?? 13,
                     normalColor:node.normalColor || label.color || '#ED719E',
                     highlightColor:node.highlightColor || node.normalColor || label.color || '#ED719E'};
+                if(label.text && Array.from(label.text).length>1){
+                    const style=skin[ref];
+                    const measure=document.createElement('canvas').getContext('2d');
+                    measure.font='100px -apple-system, sans-serif';
+                    const width=(mode.startsWith('landscape')?568:320)*rowWidth(button);
+                    const inset=styleFor(skin,button.backgroundStyle).insets || {};
+                    const usable=Math.max(1,width-2*Math.max(inset.left || 0,inset.right || 0)-4);
+                    style.fontSize=Math.min(style.fontSize,Math.floor(100*usable/Math.max(1,measure.measureText(label.text).width)*10)/10);
+                    style.center={x:.5,y:direction==='down'?.78:.22};
+                }
                 marks.push(ref);
             }
         }
@@ -80,7 +90,7 @@ function applyEditorGestures(skin,type,theme,mode){
         const original=styleFor(skin,button.foregroundStyle);
         const state=value=>{
             const ref=id+(value?'ToTrad':'ToSimp');
-            skin[ref]={buttonStyleType:'text',text:value?'繁':'簡',fontSize:original.fontSize || 16,normalColor:theme==='dark'?ink:original.normalColor || ink};
+            skin[ref]={buttonStyleType:'text',text:value?'繁':'简',fontSize:original.fontSize || 16,normalColor:theme==='dark'?ink:original.normalColor || ink};
             return {conditionKey:'rime$simplification',conditionValue:value,styleName:ref};
         };
         button.foregroundStyle=[state(false),state(true)];
@@ -88,5 +98,74 @@ function applyEditorGestures(skin,type,theme,mode){
         skin[name]={notificationType:'rime',rimeNotificationType:'optionChanged',rimeOptionName:'simplification',
             rimeOptionValue:true,foregroundStyle:id+'ToTrad'};
         button.notification=[...new Set([...styleNames(button.notification),name])];
+    }
+}
+
+// The phone export and the preview resolve the same editor colors.
+function keyboardPalette(theme){
+    const names=['board','text','normal','system','enter','enterText'];
+    const fields=['kbBgHex','defKeyHex','keyBgHex','sysKeyHex','enterBgHex','enterTextHex'];
+    const defaults=['#1C1C1E','#FFFFFF','#4A4A4C','#2C2C2E','#0A60FE','#FFFFFF'];
+    const mode=document.getElementById('darkModeHandling').value;
+    const palette={dayText:document.getElementById('defKeyHex').value.toUpperCase()};
+    names.forEach((name,i)=>{
+        const night=theme==='dark';
+        palette[name]=night && mode==='system'?defaults[i]:
+            document.getElementById(fields[i]+(night && mode==='custom'?'D':'')).value;
+    });
+    return palette;
+}
+function keyPaint(key,palette){
+    const code=String(key.outCode || key.code || '').toUpperCase();
+    if(['ENTER','RETURN','↵'].includes(code)) return {background:palette.enter,text:palette.enterText};
+    const ink=(key.color || '').toUpperCase();
+    return {background:systemKeys.includes(code)?palette.system:palette.normal,
+        text:ink && ink!==palette.dayText && ink!=='#000000'?ink:palette.text};
+}
+function toolbarInk(background){
+    const rgb=background.slice(1).match(/../g).slice(0,3).map(hex=>{
+        const n=parseInt(hex,16)/255;
+        return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;
+    });
+    return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#000000':'#FFFFFF';
+}
+function applyKeyboardPalette(skin,mode,theme){
+    const palette=keyboardPalette(theme);
+    for(const id of ['keyboardStyle','toolbarStyle']){
+        const area=skin[id] ||= {};
+        const ref=id+'StudioBoard';
+        skin[ref]={...styleFor(skin,area.backgroundStyle),buttonStyleType:'geometry',normalColor:palette.board};
+        area.backgroundStyle=ref;
+    }
+    function paintButton(id,colors){
+        const button=skin[id];
+        if(!button) return;
+        function replace(ref,kind){
+            if(Array.isArray(ref)) return ref.map(item=>replace(item,kind));
+            if(ref && typeof ref==='object') return {...ref,styleName:replace(ref.styleName,kind)};
+            if(!skin[ref] || /Studio(up|down)$|(?:Swipe|Up|Down).*Style$/i.test(String(ref).replace(/Uppercased/ig,''))) return ref;
+            const prefix=id+'StudioPaint';
+            const name=ref.startsWith(prefix)?ref:prefix+ref;
+            skin[name]={...skin[ref],normalColor:colors[kind]};
+            if(kind==='text' && colors.toolbar) skin[name].highlightColor=colors.text;
+            return name;
+        }
+        function recolor(state){
+            for(const key of Object.keys(state)){
+                if(/foregroundStyle$/i.test(key)) state[key]=replace(state[key],'text');
+                if(!colors.toolbar && /backgroundStyle$/i.test(key)) state[key]=replace(state[key],'background');
+            }
+        }
+        recolor(button);
+        for(const name of styleNames(button.notification)) if(skin[name]) recolor(skin[name]);
+    }
+    demoRows(skin.keyboardLayout).forEach((row,r)=>row.forEach((id,k)=>{
+        const button=skin[id];
+        if(!button) return;
+        const key=layouts[mode]?.rows[r]?.keys[k] || {code:typeof button.action==='string'?button.action:id.replace(/Button$/,'')};
+        paintButton(id,keyPaint(key,palette));
+    }));
+    for(const id of nativeCells(skin.toolbarLayout)){
+        paintButton(id,{toolbar:true,text:toolbarInk(palette.board)});
     }
 }

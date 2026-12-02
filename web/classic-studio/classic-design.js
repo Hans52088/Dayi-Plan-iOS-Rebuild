@@ -128,7 +128,7 @@ function renderToolbar(preview){
     if(!applied.length) return;
     const row=document.createElement('div');
     row.className='toolbar-preview';
-    row.style.cssText='display:flex;align-items:center;min-height:32px;color:'+(field('previewTheme').value==='dark'?'white':'#262830');
+    row.style.cssText='display:flex;align-items:center;min-height:32px;color:'+toolbarInk(keyboardPalette(field('previewTheme').value).board);
     for(const item of applied){
         const cell=document.createElement('span');cell.style.cssText='flex:1;min-width:0;text-align:center';
         cell.textContent=definitionOf(item,skin)[1];row.append(cell);

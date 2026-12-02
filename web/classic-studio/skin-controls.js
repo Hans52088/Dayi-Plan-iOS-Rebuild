@@ -6,7 +6,7 @@ const controls = ['keyGap', 'keyRadius', 'borderWidth', 'borderColor', 'globalFo
 const presets = {
     blank: ['空位', '', null],
     translate: ['中譯英', '譯', {rimeOption: 'zh_to_en'}],
-    script: ['簡繁', '繁簡', {rimeOption: 'simplification'}],
+    script: ['簡繁', '简', {rimeOption: 'simplification'}],
     english: ['中英', '英', {rimeOption: 'ascii_mode'}],
     phrase: ['常用語', '語', {shortcutCommand: '#showPhraseView'}],
     emoji: ['表情', '☺', {keyboardType: 'emoji'}],
@@ -46,6 +46,8 @@ function displayedSkin() {
     return [...phoneLayouts.values()].find(item => item.mode === currentMode && item.theme === theme)?.skin;
 }
 function toolbarLabel(skin, id) {
+    const action=skin[id]?.action;
+    if(action?.rimeOption==='simplification' || ['#简繁切换','#簡繁切換'].includes(action?.shortcutCommand || action?.shortcut)) return '简';
     const style = skin?.[styleNames(skin[id]?.foregroundStyle)[0]];
     return style?.text ?? ({'star':'☆','globe':'🌐','text.bubble':'💬','doc.on.clipboard':'📋','swirl.circle.righthalf.filled':'◐','chevron.down.circle':'⌄','face.smiling':'☺','number.square':'#'}[style?.systemImageName] ?? style?.systemImageName ?? '');
 }
