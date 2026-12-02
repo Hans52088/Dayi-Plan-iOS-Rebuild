@@ -81,23 +81,28 @@ function demoRows(layout){
     }
     return rows.filter(row=>row.length);
 }
+const demoMargin=20;
+const demoKeyboardTop=134;
 function drawDemoHalf(ctx,skin,dark){
+    const boardWidth=ctx.canvas.width-2*demoMargin;
+    const boardHeight=ctx.canvas.height-demoMargin-demoKeyboardTop;
     const ink=dark?'#fff':'#17202b',board=dark?'#202126':'#d5d7dc';
-    ctx.save();ctx.beginPath();ctx.rect(dark?498:0,134,498,636);ctx.clip();
-    ctx.fillStyle=board;ctx.fillRect(0,134,996,636);
+    ctx.save();ctx.translate(demoMargin,demoKeyboardTop);
+    ctx.beginPath();ctx.rect(dark?boardWidth/2:0,0,boardWidth/2,boardHeight);ctx.clip();
+    ctx.fillStyle=board;ctx.fillRect(0,0,boardWidth,boardHeight);
     function paint(color,fallback){return typeof color==='string' && CSS.supports('color',color)?color:fallback;}
-    ctx.fillStyle=paint(styleFor(skin,skin.keyboardStyle?.backgroundStyle).normalColor,board);ctx.fillRect(0,134,996,636);
+    ctx.fillStyle=paint(styleFor(skin,skin.keyboardStyle?.backgroundStyle).normalColor,board);ctx.fillRect(0,0,boardWidth,boardHeight);
     const tools=nativeCells(skin.toolbarLayout), toolbarH=tools.length?68:0;
     ctx.textAlign='center';ctx.textBaseline='middle';
     tools.forEach((id,i)=>{
         const s=styleFor(skin,skin[id]?.foregroundStyle);ctx.fillStyle=paint(s.normalColor,ink);ctx.font='30px sans-serif';
-        ctx.fillText(displayGlyph(s),(i+.5)*996/tools.length,168,980/tools.length);
+        ctx.fillText(displayGlyph(s),(i+.5)*boardWidth/tools.length,toolbarH/2,(boardWidth-16)/tools.length);
     });
-    const rows=demoRows(skin.keyboardLayout),height=(636-toolbarH)/Math.max(1,rows.length);
+    const rows=demoRows(skin.keyboardLayout),height=(boardHeight-toolbarH)/Math.max(1,rows.length);
     rows.forEach((row,r)=>{
-        let x=0;const y=134+toolbarH+r*height,total=row.reduce((sum,id)=>sum+rowWidth(skin[id] || {}),0);
+        let x=0;const y=toolbarH+r*height,total=row.reduce((sum,id)=>sum+rowWidth(skin[id] || {}),0);
         for(const id of row){
-            const cell=skin[id] || {},width=996*rowWidth(cell)/total,bg=styleFor(skin,cell.backgroundStyle);
+            const cell=skin[id] || {},width=boardWidth*rowWidth(cell)/total,bg=styleFor(skin,cell.backgroundStyle);
             const gap=Math.min(width/5,height/5,Math.max(1,(bg.insets?.left ?? 2)*2));
             ctx.beginPath();ctx.roundRect(x+gap,y+gap,width-2*gap,height-2*gap,Math.min(width/4,height/4,(bg.cornerRadius ?? 6)*2));
             ctx.fillStyle=paint(bg.normalColor,dark?'#414246':'#fafafa');ctx.fill();
@@ -127,12 +132,17 @@ async function finishSkinPackage(zip){
     const canvas=document.createElement('canvas');canvas.width=996;canvas.height=770;
     const ctx=canvas.getContext('2d');
     ctx.fillStyle='#fff';ctx.fillRect(0,0,996,770);ctx.fillStyle='#17202b';ctx.font='bold 44px sans-serif';
-    ctx.fillText(skinInfo.name,24,62,495);
+    ctx.save();
+    ctx.beginPath();ctx.rect(demoMargin,demoMargin,canvas.width-2*demoMargin,demoKeyboardTop-demoMargin);ctx.clip();
+    ctx.fillText(skinInfo.name,demoMargin,65,480);
     ctx.font='27px sans-serif';
-    ctx.fillText('作者：'+skinInfo.author,26,108,493);
-    ctx.font='bold 23px sans-serif';
-    ctx.fillText('FB粉絲專頁：大易輸入法同學會',545,78,427);
-    ctx.fillText('line社群：iOS大易輸入法同學會',545,115,427);
+    ctx.fillText('作者：'+skinInfo.author,demoMargin,108,480);
+    ctx.textAlign='right';
+    const right=canvas.width-demoMargin;
+    ctx.fillText('FB粉絲專頁：大易輸入法同學會',right,46);
+    ctx.fillText('Line社群：iOS大易輸入法同學會',right,81);
+    ctx.fillText('鍵盤配置工具開發 by WHY',right,116);
+    ctx.restore();
     const settings=names.find(n=>n===root+'jsonnet/Settings.libsonnet');
     const folder=config.name;
     const toolbarOverrides={};
