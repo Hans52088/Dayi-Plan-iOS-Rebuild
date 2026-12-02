@@ -142,6 +142,21 @@ async function finishSkinPackage(zip){
                 const mode=(stem===device.portrait?'portrait':'landscape')+(type==='pinyin'?'Pinyin':'En');
                 applyEditorGestures(skin,type,theme,mode);
                 applyKeyboardPalette(skin,mode,theme);
+                const dark=theme==='dark', ink=dark?'#FFFFFF':'#000000';
+                for(const orientation of ['horizontal','vertical']){
+                    const area=orientation+'Candidates';
+                    if(!skin[area+'Layout']) continue;
+                    const bg=area+'StudioBackground';
+                    skin[bg]={buttonStyleType:'geometry',normalColor:dark?'#24262D':'#E2E3E7'};
+                    skin[area+'Style']={...skin[area+'Style'],backgroundStyle:bg};
+                    for(const cell of nativeCells(skin[area+'Layout'])){
+                        if(skin[cell]?.type!==area) continue;
+                        const ref=skin[cell].candidateStyle ||= cell+'StudioText';
+                        Object.assign(skin[ref] ||= {},{textColor:ink,commentColor:ink,indexColor:ink,
+                            preferredTextColor:ink,preferredCommentColor:ink,preferredIndexColor:ink,
+                            preferredBackgroundColor:dark?'#45464C':'#C9CAD0',highlightBackgroundColor:dark?'#45464C':'#C9CAD0'});
+                    }
+                }
                 zip.file(root+relative,JSON.stringify(skin));
                 const overlay={keyboardLayout:skin.keyboardLayout,toolbarLayout:skin.toolbarLayout || []};
                 // Include every named dependency of a resolved key, including conditional and popup styles.
@@ -152,7 +167,7 @@ async function finishSkinPackage(zip){
                         overlay[value]=skin[value];visit(skin[value]);
                     }
                 };
-                for(const key of ['keyboardStyle','toolbarStyle']){
+                for(const key of ['keyboardStyle','toolbarStyle','horizontalCandidatesLayout','horizontalCandidatesStyle','verticalCandidatesLayout','verticalCandidatesStyle']){
                     if(skin[key]) {overlay[key]=skin[key];visit(skin[key]);}
                 }
                 visit(overlay.keyboardLayout);

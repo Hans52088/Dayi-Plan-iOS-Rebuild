@@ -53,6 +53,7 @@ function renderKeyboard(){
     }
     
     function buildKeyboardSection(modeKey, label) {
+        const firstRow=area.children.length;
         const labelDiv = document.createElement('div');
         labelDiv.style.cssText = 'text-align:center; font-size:13px; font-weight:600; color:var(--text-secondary); margin:8px 0 6px; letter-spacing:0.5px;';
         labelDiv.innerText = label;
@@ -176,6 +177,25 @@ function renderKeyboard(){
                 area.appendChild(rowDiv);
             });
         }
+        const measure=document.createElement('canvas').getContext('2d');
+        measure.font='500 100px -apple-system, sans-serif';
+        const legends=[];
+        let size=13, rowIndex=0;
+        for(const row of Array.from(area.children).slice(firstRow)){
+            const keys=Array.from(row.querySelectorAll('.key'));
+            keys.forEach((key,index)=>{
+                const fraction=Number(layouts[modeKey]?.rows[rowIndex]?.keys[index]?.width) || 1/keys.length;
+                const available=Math.min(key.clientWidth || Infinity,(modeKey.startsWith('landscape')?568:320)*fraction)-8;
+                key.querySelectorAll('.swipe-label').forEach(label=>{
+                    const em=measure.measureText(label.textContent).width/100;
+                    size=Math.min(size,parseFloat(label.style.fontSize) || 13,Math.max(1,available)/Math.max(.01,em));
+                    legends.push(label);
+                });
+            });
+            if(keys.length) rowIndex++;
+        }
+        for(const label of legends) label.style.fontSize=Math.floor(size*10)/10+'px';
+
     }
     
     // Render portrait keyboard

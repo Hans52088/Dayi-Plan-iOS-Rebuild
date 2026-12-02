@@ -15,6 +15,9 @@ function applyEditorGestures(skin,type,theme,mode){
     const ink=theme==='dark'?'#ffffff':'#171717';
     const data=type==='alphabetic' && window.swipeDataEn ? window.swipeDataEn : swipeData;
     const rows=demoRows(skin.keyboardLayout);
+    const legends=[];
+    const measure=document.createElement('canvas').getContext('2d');
+    measure.font='100px -apple-system, sans-serif';
     const aliases={',':'comma','.':'period','/':'slash',';':'semicolon','~':'tildedirect'};
     rows.forEach((row,r)=>row.forEach((id,k)=>{
         const button=skin[id];
@@ -36,16 +39,13 @@ function applyEditorGestures(skin,type,theme,mode){
                     center:{x:direction==='up'?.24:.76,y:vertical},fontSize:node.fontSize ?? 13,
                     normalColor:node.normalColor || label.color || '#ED719E',
                     highlightColor:node.highlightColor || node.normalColor || label.color || '#ED719E'};
-                if(label.text && Array.from(label.text).length>1){
-                    const style=skin[ref];
-                    const measure=document.createElement('canvas').getContext('2d');
-                    measure.font='100px -apple-system, sans-serif';
-                    const width=(mode.startsWith('landscape')?568:320)*rowWidth(button);
-                    const inset=styleFor(skin,button.backgroundStyle).insets || {};
-                    const usable=Math.max(1,width-2*Math.max(inset.left || 0,inset.right || 0)-4);
-                    style.fontSize=Math.min(style.fontSize,Math.floor(100*usable/Math.max(1,measure.measureText(label.text).width)*10)/10);
-                    style.center={x:.5,y:direction==='down'?.78:.22};
-                }
+                const style=skin[ref];
+                const width=(mode.startsWith('landscape')?568:320)*rowWidth(button);
+                const inset=styleFor(skin,button.backgroundStyle).insets || {};
+                const padding=Math.max(inset.left || 0,inset.right || 0)+2;
+                const em=label.text?measure.measureText(label.text).width/100:1;
+                if(Array.from(label.text || '').length>1) style.center={x:.5,y:direction==='down'?.78:.22};
+                legends.push({style,width,padding,em});
                 marks.push(ref);
             }
         }
@@ -68,21 +68,36 @@ function applyEditorGestures(skin,type,theme,mode){
                 label:{text},action:{sendKeys:'``/'+String(first+i+1).padStart(2,'0')}
             }))};
         }
-        if(type==='pinyin' && button.action==='space'){
-            const label=id+'StudioSpace';
-            const previous=styleFor(skin,button.foregroundStyle);
-            skin[label]={buttonStyleType:'text',text:'大易輸入法',fontSize:14,center:{x:.5,y:.5},
-                normalColor:previous.normalColor || ink,highlightColor:previous.highlightColor || ink};
-            button.foregroundStyle=marks.length ? [label,...marks] : label;
-            const modes=[['標準','basic'],['連打','continuous'],['聯想','prediction']];
-            popupItems(skin,id,button,modes.map(([text,suffix])=>({label:{text},action:{switchRimeSchema:'dayi_rebuild_'+suffix}})),
-                {size:{width:52,height:48},selectedIndex:0},ink);
+        if(button.action==='space'){
+            if(type==='pinyin'){
+                const label=id+'StudioSpace';
+                const previous=styleFor(skin,button.foregroundStyle);
+                skin[label]={buttonStyleType:'text',text:'大易輸入法',fontSize:14,center:{x:.5,y:.5},
+                    normalColor:previous.normalColor || ink,highlightColor:previous.highlightColor || ink};
+                button.foregroundStyle=marks.length ? [label,...marks] : label;
+            }
+            // Let 元書 enumerate and activate the schemas deployed on this device.
+            const popup=id+'StudioScheme';
+            skin[popup+'Background']={buttonStyleType:'geometry',cornerRadius:6,normalColor:theme==='dark'?'#353539':'#E6E6EB'};
+            skin[popup+'Selected']={buttonStyleType:'geometry',cornerRadius:6,normalColor:'#1261B5'};
+            popupItems(skin,id,button,[{label:{text:'切換方案'},action:{shortcut:'#方案切换'},normalColor:ink,highlightColor:'#FFFFFF'}],
+                {size:{width:80,height:40},selectedIndex:0,backgroundStyle:popup+'Background',selectedBackgroundStyle:popup+'Selected'},ink);
+            delete button.hintSymbolsGridStyle;
+            delete button.repeatAction;
         }else if(hints?.list?.length){
             const previous=skin[button.hintSymbolsStyle] || {};
             popupItems(skin,id,button,hints.list,{...previous,size:hints.size || previous.size || {width:44,height:48},
                 selectedIndex:hints.selectedIndex ?? 0},ink);
         }
     }));
+    // Fit the widest label first, then use that same size for every gesture legend.
+    const size=legends.reduce((limit,{style,width,padding,em})=>
+        Math.min(limit,style.fontSize,Math.max(1,width-2*padding)/Math.max(.01,em)),13);
+    for(const {style,width,padding,em} of legends){
+        style.fontSize=Math.floor(size*10)/10;
+        const margin=Math.min(.5,(padding+em*style.fontSize/2)/width);
+        style.center.x=Math.max(margin,Math.min(1-margin,style.center.x));
+    }
     for(const id of nativeCells(skin.toolbarLayout)){
         const button=skin[id],action=button?.action;
         if(action?.rimeOption!=='simplification' && !['#简繁切换','#簡繁切換'].includes(action?.shortcutCommand || action?.shortcut)) continue;
