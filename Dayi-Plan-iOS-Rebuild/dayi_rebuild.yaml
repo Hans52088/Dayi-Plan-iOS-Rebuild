@@ -2,23 +2,19 @@
 engine:
   processors:
     - ascii_composer
-    - lua_processor@*dayi_touch_roots
     - lua_processor@*dayi_homophones*processor
     - key_binder
     - speller
-    - recognizer
     - punctuator
     - selector
     - navigator
     - express_editor
   segmentors:
     - ascii_segmentor
-    - matcher
     - abc_segmentor
     - punct_segmentor
     - fallback_segmentor
   translators:
-    - lua_translator@*liu_datetime
     - punct_translator
     - table_translator
   filters:
@@ -55,7 +51,7 @@ menu:
   page_size: 8
 
 speller:
-  alphabet: '0123456789/.,;abcdefghijklmnopqrstuvwxyz'
+  alphabet: '0123456789/.,;abcdefghijklmnopqrstuvwxyz`'
   auto_select: false
   delimiter: " "
 
@@ -132,7 +128,3 @@ punctuator:
     "]" : [ 」, 】, 》, 〕, ］ ]
     "{" : [ 『, 〖, 〈, ｛ ]
     "}" : [ 』, 〗, 〉, ｝ ]
-
-recognizer:
-  patterns:
-    extended_mode: "^`(`(/[0-9]{0,2})?)?$"

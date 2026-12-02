@@ -2,7 +2,7 @@ __include: dayi_rebuild:/
 schema:
   schema_id: dayi_rebuild_prediction
   name: 大易四碼・聯想字
-  version: "0.1.0"
+  version: "0.1.1"
   description: 送出文字後，以 librime-predict 列出後續候選。
 
 __patch:

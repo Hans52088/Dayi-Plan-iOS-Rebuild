@@ -23,7 +23,6 @@ SCHEME_FILES = (
     "lua/lunar_calendar/lunar_calendar_2.lua",
     "lua/lunar_calendar/lunar_time.lua",
     "lua/dayi_homophones.lua",
-    "lua/dayi_touch_roots.lua",
     "lua/dayi_zh_to_en.lua",
     "lua/easy_en_spacing.lua",
     "predict.db",
