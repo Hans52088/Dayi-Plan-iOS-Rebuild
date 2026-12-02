@@ -87,13 +87,26 @@ function applyEditorGestures(skin,type,theme,mode){
             }))};
         }
         if(button.action==='space'){
-            if(type==='pinyin'){
-                const label=id+'StudioSpace';
-                const previous=styleFor(skin,button.foregroundStyle);
-                skin[label]={buttonStyleType:'text',text:'大易輸入法',fontSize:14,center:{x:.5,y:.5},
-                    normalColor:previous.normalColor || ink,highlightColor:previous.highlightColor || ink};
-                button.foregroundStyle=marks.length ? [label,...marks] : label;
+            const label=id+'StudioSpace';
+            const englishLabel=id+'StudioEasyEnglish';
+            const previous=styleFor(skin,button.foregroundStyle);
+            skin[label]={buttonStyleType:'text',text:type==='pinyin'?'大易輸入法':'English',
+                fontSize:14,center:{x:.5,y:.5},normalColor:previous.normalColor || ink,
+                highlightColor:previous.highlightColor || ink};
+            skin[englishLabel]={...skin[label],text:'Easy English'};
+            button.foregroundStyle=[
+                {conditionKey:'rime$is_easy_en',conditionValue:false,styleName:label},
+                {conditionKey:'rime$is_easy_en',conditionValue:true,styleName:englishLabel},
+                ...marks
+            ];
+            const notifications=new Set(styleNames(button.notification));
+            for(const schema of ['dayi_rebuild_basic','dayi_rebuild_continuous','dayi_rebuild_prediction','easy_en']){
+                const ref=id+'Schema_'+schema;
+                skin[ref]={notificationType:'rime',rimeNotificationType:'schemaChanged',rimeSchemaID:schema,
+                    foregroundStyle:[schema==='easy_en'?englishLabel:label,...marks]};
+                notifications.add(ref);
             }
+            button.notification=[...notifications];
             // Let 元書 enumerate and activate the schemas deployed on this device.
             const popup=id+'StudioScheme';
             skin[popup+'Background']={buttonStyleType:'geometry',cornerRadius:6,normalColor:theme==='dark'?'#353539':'#E6E6EB'};
