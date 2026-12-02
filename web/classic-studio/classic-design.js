@@ -190,7 +190,7 @@ async function restoreScratch(zip) {
     }
     draftTools=emptyToolbars();
     swipeData=project.swipes;
-    hintSymbolsData=project.hints;
+    hintSymbolsData=punctuationHints(project.hints);
     scratchProject=true;
 }
 function scratchAction(code,english) {

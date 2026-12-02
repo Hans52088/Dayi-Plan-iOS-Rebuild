@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261201.4（方案選單與聯想字配色）</span>
+            <span class="version-badge">Ver 261201.5（分號與斜線長按選項）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -677,7 +677,7 @@
             
             if (hintDataPath) {
                 const text = await cskinZip.file(hintDataPath).async('string');
-                hintSymbolsData = parseDataFile(text);
+                hintSymbolsData = punctuationHints(parseDataFile(text));
                 migrateOldCommands(hintSymbolsData);
                 step3Loaded = true;
                 fileNames.hint = 'hintSymbolsData.libsonnet';
@@ -806,7 +806,7 @@
                 swipeEnCode = "// === 本配置檔由鍵盤配置工作室產出 ===\n\n" + JSON.stringify(window.swipeDataEn, null, 2);
             }
             
-            let cleanHint = JSON.parse(JSON.stringify(hintSymbolsData));
+            let cleanHint = punctuationHints(JSON.parse(JSON.stringify(hintSymbolsData)),true);
             Object.keys(cleanHint).forEach(c => Object.keys(cleanHint[c]).forEach(k => {
                 if (cleanHint[c][k].list) {
                     cleanHint[c][k].list.forEach(i => {
@@ -1028,15 +1028,15 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261201.4"></script>
-    <script src="native-gestures.js?v=261201.4"></script>
-    <script src="skin-package.js?v=261201.4"></script>
+    <script src="skin-controls.js?v=261201.5"></script>
+    <script src="native-gestures.js?v=261201.5"></script>
+    <script src="skin-package.js?v=261201.5"></script>
     <script src="classic-base.js"></script>
-    <script src="classic-design.js?v=261201.4"></script>
+    <script src="classic-design.js?v=261201.5"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
-    <script src="js_part2.js?v=261201.4"></script>
-    <script src="js_part2b.js?v=260421-0817"></script>
+    <script src="js_part2.js?v=261201.5"></script>
+    <script src="js_part2b.js?v=261201.5"></script>
     <script>
     /* ======================================================================
        PART 3: INITIALIZATION — Bind events, set up drop zones, init
@@ -1078,7 +1078,7 @@
         });
         setupDropZone('dropZone3', 'fileInput3', 'dz3Text', 'hint', (f, tid) => {
             const r = new FileReader(); r.onload = e => {
-                hintSymbolsData = parseDataFile(e.target.result);
+                hintSymbolsData = punctuationHints(parseDataFile(e.target.result));
                 migrateOldCommands(hintSymbolsData);
                 step3Loaded = true;
                 document.getElementById(tid).innerHTML = '✅ Hint載入';
