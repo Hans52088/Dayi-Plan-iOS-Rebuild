@@ -24,6 +24,24 @@ function applyEditorGestures(skin,type,theme,mode){
         if(!button) return;
         const edit=layouts[mode]?.rows[r]?.keys[k];
         const code=String(edit?.outCode || edit?.code || button.action?.character || button.action?.symbol || id.replace(/Button$/,'')).toLowerCase();
+        // Rime reserves A-H for choosing candidates. A shifted keycap on the
+        // Chinese touch keyboard must still submit the underlying Dayi root.
+        if(type==='pinyin' && /^[a-z]$/i.test(button.action?.character || '')){
+            const root=button.action.character.toLowerCase();
+            button.action={character:root};
+            const normalize=(state,field)=>{
+                const action=state?.[field];
+                const letter=action?.character ?? action?.symbol;
+                if(typeof letter==='string' && letter.toLowerCase()===root)
+                    state[field]={character:root};
+            };
+            for(const state of [button,button.uppercased,button.capsLocked]){
+                normalize(state,'action');
+                normalize(state,'preeditStateAction');
+            }
+            normalize(button,'uppercasedStateAction');
+            normalize(button,'capsLockedStateAction');
+        }
         const keys=[aliases[code] || code,code,id.replace(/Button$/,'').toLowerCase()];
         const marks=[];
         for(const [direction,prop,vertical] of [['up','swipeUpAction',.18],['down','swipeDownAction',.82]]){

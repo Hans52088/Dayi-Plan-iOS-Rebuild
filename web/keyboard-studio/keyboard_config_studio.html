@@ -526,7 +526,7 @@ function skinLayout(project, theme, landscape, dayi) {
       if (upperLetter) {
         const uppercase = key.tap.value.toUpperCase();
         skin[id+"Upper"] = {...textStyle(uppercase,ink,18),highlightColor:highlight};
-        cell.uppercased = {action:{character:uppercase},foregroundStyle:[id+"Upper"]};
+        cell.uppercased = {action:{character:dayi ? key.tap.value : uppercase},foregroundStyle:[id+"Upper"]};
       }
       for (const [field,direction,center] of [["up","Up",{x:.21,y:.18}],["down","Down",{x:.79,y:.82}]]) {
         const action=skinAction(key[field]);
