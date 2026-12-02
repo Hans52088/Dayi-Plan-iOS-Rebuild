@@ -17,6 +17,7 @@ SCHEME_FILES = (
     "dayi_zh_to_en.tsv",
     "easy_en.schema.yaml",
     "easy_en.dict.yaml",
+    "dayi_calendar_only.schema.yaml",
     "lua/dayi_calendar.lua",
     "lua/liu_datetime.lua",
     "lua/liu_extended_data.lua",

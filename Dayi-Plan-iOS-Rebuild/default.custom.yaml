@@ -4,3 +4,4 @@ patch:
     - schema: dayi_rebuild_continuous
     - schema: dayi_rebuild_prediction
     - schema: easy_en
+    - schema: dayi_calendar_only
