@@ -115,6 +115,12 @@ function writeEditorRows(skin,mode,theme) {
         const code=String(key.outCode || key.code || '');
         const raw=symbolMap[code.toUpperCase()] ?? code;
         const isRoot=/^[a-z0-9;,./]$/i.test(raw) && !code.toLowerCase().endsWith('direct');
+        if(code.toUpperCase()==='PERIODDIRECT'){
+            button.action={symbol:'.'};
+            for(const state of ['uppercasedStateAction','capsLockedStateAction']){
+                if(button[state]) button[state]={symbol:'.'};
+            }
+        }
         if(isRoot){
             const action=language==='Pinyin'?'character':'symbol';
             button.action={[action]:raw.toLowerCase()};
@@ -136,8 +142,6 @@ function repairPhoneStyles(skin,mode,theme){
     for(const id of nativeCells(skin.keyboardLayout)){
         const key=skin[id];
         if(!key) continue;
-        const raw=key.action?.symbol;
-        if(chinese && /^[a-z0-9;,./]$/i.test(raw || '') && !/direct/i.test(id)) key.action={character:raw};
         if(chinese && key.action==='space'){
             for(const name of styleNames(key.foregroundStyle)){
                 if(skin[name]?.text==='English' && !/easyen/i.test(name)) skin[name].text='大易輸入法';

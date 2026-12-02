@@ -69,7 +69,6 @@ function renderKeyboard(){
     }
     
     function buildKeyboardSection(modeKey, label) {
-        const firstRow=area.children.length;
         const labelDiv = document.createElement('div');
         labelDiv.style.cssText = 'text-align:center; font-size:13px; font-weight:600; color:var(--text-secondary); margin:8px 0 6px; letter-spacing:0.5px;';
         labelDiv.innerText = label;
@@ -193,24 +192,6 @@ function renderKeyboard(){
                 area.appendChild(rowDiv);
             });
         }
-        const measure=document.createElement('canvas').getContext('2d');
-        measure.font='500 100px -apple-system, sans-serif';
-        const legends=[];
-        let size=13, rowIndex=0;
-        for(const row of Array.from(area.children).slice(firstRow)){
-            const keys=Array.from(row.querySelectorAll('.key'));
-            keys.forEach((key,index)=>{
-                const fraction=Number(layouts[modeKey]?.rows[rowIndex]?.keys[index]?.width) || 1/keys.length;
-                const available=Math.min(key.clientWidth || Infinity,(modeKey.startsWith('landscape')?568:320)*fraction)-8;
-                key.querySelectorAll('.swipe-label').forEach(label=>{
-                    const em=measure.measureText(label.textContent).width/100;
-                    size=Math.min(size,parseFloat(label.style.fontSize) || 13,Math.max(1,available)/Math.max(.01,em));
-                    legends.push(label);
-                });
-            });
-            if(keys.length) rowIndex++;
-        }
-        for(const label of legends) label.style.fontSize=Math.floor(size*10)/10+'px';
 
     }
     
@@ -265,4 +246,4 @@ function updateSfPreview(prefix){const val=document.getElementById(prefix+'Label
 function autoFillSf(prefix){const typeVal=document.getElementById(prefix+'Type').value;const labelInput=document.getElementById(prefix+'Label');if(commandToSfMap[typeVal])labelInput.value=commandToSfMap[typeVal];else labelInput.value='';updateSfPreview(prefix);}
 function handleTypeChange(prefix){const typeVal=document.getElementById(prefix+'Type').value;const symbolInput=document.getElementById(prefix+'Symbol');if(noValueCommands.includes(typeVal)||typeVal.startsWith('shortcut_')){symbolInput.disabled=true;symbolInput.value='';}else symbolInput.disabled=false;}
 function setupSwipePanel(prefix,data){let type="none",val="",labelText="";if(data.action){if(typeof data.action==='string'){if(noValueCommands.includes(data.action))type=data.action;else{type="symbol";val=data.action;}}else if(typeof data.action==='object'){if(data.action.shortcut){if(reverseShortcutMap[data.action.shortcut])type=reverseShortcutMap[data.action.shortcut];else{type="shortcut";val=data.action.shortcut;}}else if(data.action.character){type="character";val=data.action.character;}else if(data.action.symbol){type="symbol";val=data.action.symbol;}else if(data.action.sendKeys){type="sendKeys";val=data.action.sendKeys;}else if(data.action.keyboardType){type="keyboardType";val=data.action.keyboardType;}}}if(data.label){if(data.label.systemImageName)labelText="sf:"+data.label.systemImageName;else labelText=data.label.text||'';}document.getElementById(prefix+'Type').value=type;document.getElementById(prefix+'Symbol').value=val;document.getElementById(prefix+'Label').value=labelText;const sizeInput=document.getElementById(prefix+'Size');sizeInput.value=data.fontSize||'';let colorVal=data.normalColor||data.label?.color||'#8e8e93';document.getElementById(prefix+'Color').value=colorVal;document.getElementById(prefix+'ColorText').value=colorVal.toUpperCase();handleTypeChange(prefix);updateSfPreview(prefix);}
-function buildSwipeNode(prefix,existingData){const type=document.getElementById(prefix+'Type').value;const val=document.getElementById(prefix+'Symbol').value.trim();const labelText=document.getElementById(prefix+'Label').value.trim();const size=document.getElementById(prefix+'Size').value;const color=document.getElementById(prefix+'Color').value;if(type==='none'&&!labelText)return null;let node=existingData?JSON.parse(JSON.stringify(existingData)):{action:{},label:{}};if(!node.label)node.label={};delete node.action;if(type!=='none'){if(noValueCommands.includes(type))node.action=type;else if(type.startsWith('shortcut_'))node.action={"shortcut":presetShortcuts[type]};else if(val){node.action={};node.action[type]=val;}}if(labelText){if(labelText.toLowerCase().startsWith('sf:')){node.label.systemImageName=labelText.substring(3).trim();delete node.label.text;}else{node.label.text=labelText;delete node.label.systemImageName;}}else{delete node.label.text;delete node.label.systemImageName;}if(size)node.fontSize=parseInt(size);else delete node.fontSize;if(color&&color.toLowerCase()!=='#8e8e93'){node.normalColor=node.highlightColor=color;}else{delete node.normalColor;delete node.highlightColor;if(node.label&&node.label.color)delete node.label.color;}if(Object.keys(node.label).length===0){node.label={text:""};}if(!node.action&&(!node.label||(node.label.text===""&&!node.label.systemImageName))&&!node.fontSize&&!node.normalColor)return null;return node;}
+function buildSwipeNode(prefix,existingData){const type=document.getElementById(prefix+'Type').value;const val=document.getElementById(prefix+'Symbol').value.trim();const labelText=document.getElementById(prefix+'Label').value.trim();const size=document.getElementById(prefix+'Size').value;const color=document.getElementById(prefix+'Color').value;if(type==='none'&&!labelText)return null;let node=existingData?JSON.parse(JSON.stringify(existingData)):{action:{},label:{}};if(!node.label)node.label={};delete node.action;if(type!=='none'){if(noValueCommands.includes(type))node.action=type;else if(type.startsWith('shortcut_'))node.action={"shortcut":presetShortcuts[type]};else if(val){node.action={};node.action[type]=val;}}if(labelText){if(labelText.toLowerCase().startsWith('sf:')){node.label.systemImageName=labelText.substring(3).trim();delete node.label.text;}else{node.label.text=labelText;delete node.label.systemImageName;}}else{delete node.label.text;delete node.label.systemImageName;}if(size)node.fontSize=parseInt(size);else delete node.fontSize;if(color){node.normalColor=node.highlightColor=color;}else{delete node.normalColor;delete node.highlightColor;if(node.label&&node.label.color)delete node.label.color;}if(Object.keys(node.label).length===0){node.label={text:""};}if(!node.action&&(!node.label||(node.label.text===""&&!node.label.systemImageName))&&!node.fontSize&&!node.normalColor)return null;return node;}

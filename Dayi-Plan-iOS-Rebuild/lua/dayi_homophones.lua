@@ -81,15 +81,6 @@ end
 
 local function filter(input, env)
     local context = env.engine.context
-    -- The calendar menu shares this filter so normal roots use the original engine pipeline.
-    local code = context.input
-    if code:match("^``/%d?%d?$") then
-        local segment = context.composition:back()
-        if segment and segment.start == 0 and segment._end == #code then
-            require("liu_datetime")(code, segment, env)
-            return
-        end
-    end
     local source = active_lookup(context)
     if not source then
         for candidate in input:iter() do yield(candidate) end

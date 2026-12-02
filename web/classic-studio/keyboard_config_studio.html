@@ -194,7 +194,7 @@
             background: #3A3A3C;
         }
         .key.selected { border: 3px solid var(--ios-blue); box-shadow: 0 0 12px rgba(0,122,255,0.4); transform: scale(1.05); z-index: 10; }
-        .swipe-label { position: absolute; font-size: 11px; color: var(--text-secondary); font-weight: 500; pointer-events: none; }
+        .swipe-label { position: absolute; max-width: 100%; overflow: hidden; font-size: 13px; color: var(--text-secondary); font-weight: 500; pointer-events: none; }
 
         .swipe-up-label { top: 4px; }
         .swipe-down-label { bottom: 4px; }
@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261201.7（夜間工具列預覽）</span>
+            <span class="version-badge">Ver 261202.1（滑動標示與句點鍵）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -1028,15 +1028,15 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261201.7"></script>
-    <script src="native-gestures.js?v=261201.7"></script>
-    <script src="skin-package.js?v=261201.7"></script>
+    <script src="skin-controls.js?v=261202.1"></script>
+    <script src="native-gestures.js?v=261202.1"></script>
+    <script src="skin-package.js?v=261202.1"></script>
     <script src="classic-base.js"></script>
-    <script src="classic-design.js?v=261201.7"></script>
+    <script src="classic-design.js?v=261202.1"></script>
     <script src="js_part1b.js?v=260421-2228"></script>
     <script src="js_part1c.js?v=260421-0817"></script>
-    <script src="js_part2.js?v=261201.7"></script>
-    <script src="js_part2b.js?v=261201.7"></script>
+    <script src="js_part2.js?v=261202.1"></script>
+    <script src="js_part2b.js?v=261202.1"></script>
     <script>
     /* ======================================================================
        PART 3: INITIALIZATION — Bind events, set up drop zones, init
@@ -1112,6 +1112,17 @@
         bindColorInputs('downColor', 'downColorText');
         bindColorInputs('batchUpColor', 'batchUpColorText');
         bindColorInputs('batchDownColor', 'batchDownColorText');
+
+        for (const direction of ['up','down']) {
+            for (const field of ['Size','Color','ColorText']) {
+                document.getElementById(direction+field).addEventListener('input', () => {
+                    if (!currentSelectedKey) return;
+                    silentSaveCurrentKey();
+                    renderKeyboard();
+                    updateCodeOutput();
+                });
+            }
+        }
 
         // Icon grid
         renderIconGrid();

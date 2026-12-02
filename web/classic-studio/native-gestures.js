@@ -108,11 +108,8 @@ function applyEditorGestures(skin,type,theme,mode){
                 selectedIndex:hints.selectedIndex ?? 0},ink);
         }
     }));
-    // Fit the widest label first, then use that same size for every gesture legend.
-    const size=legends.reduce((limit,{style,width,padding,em})=>
-        Math.min(limit,style.fontSize,Math.max(1,width-2*padding)/Math.max(.01,em)),13);
     for(const {style,width,padding,em} of legends){
-        style.fontSize=Math.floor(size*10)/10;
+        style.fontSize=Math.min(style.fontSize, Math.max(1,width-2*padding)/Math.max(.01,em));
         const margin=Math.min(.5,(padding+em*style.fontSize/2)/width);
         style.center.x=Math.max(margin,Math.min(1-margin,style.center.x));
     }

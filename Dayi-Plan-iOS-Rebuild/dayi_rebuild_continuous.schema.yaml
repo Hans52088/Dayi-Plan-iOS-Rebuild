@@ -2,7 +2,7 @@ __include: dayi_rebuild:/
 schema:
   schema_id: dayi_rebuild_continuous
   name: 大易四碼・連續輸入
-  version: "0.1.1"
+  version: "0.1.0"
   description: 連續輸入大易字根，選擇整串候選後送出。
 
 __patch:

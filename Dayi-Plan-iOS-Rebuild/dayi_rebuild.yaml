@@ -51,7 +51,7 @@ menu:
   page_size: 8
 
 speller:
-  alphabet: '0123456789/.,;abcdefghijklmnopqrstuvwxyz`'
+  alphabet: '0123456789/.,;abcdefghijklmnopqrstuvwxyz'
   auto_select: false
   delimiter: " "
 
