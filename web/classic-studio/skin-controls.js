@@ -49,7 +49,7 @@ function toolbarLabel(skin, id) {
     const action=skin[id]?.action;
     if(action?.rimeOption==='simplification' || ['#简繁切换','#簡繁切換'].includes(action?.shortcutCommand || action?.shortcut)) return '简';
     const style = skin?.[styleNames(skin[id]?.foregroundStyle)[0]];
-    return style?.text ?? ({'star':'☆','globe':'🌐','text.bubble':'💬','doc.on.clipboard':'📋','swirl.circle.righthalf.filled':'◐','chevron.down.circle':'⌄','face.smiling':'☺','number.square':'#'}[style?.systemImageName] ?? style?.systemImageName ?? '');
+    return style?.text ?? (style ? displayGlyph(style) : '');
 }
 async function readPhoneLayouts(zip) {
     phoneLayouts.clear();

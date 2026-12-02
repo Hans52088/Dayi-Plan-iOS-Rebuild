@@ -131,7 +131,10 @@ function renderToolbar(preview){
     row.style.cssText='display:flex;align-items:center;min-height:32px;color:'+toolbarInk(keyboardPalette(field('previewTheme').value).board);
     for(const item of applied){
         const cell=document.createElement('span');cell.style.cssText='flex:1;min-width:0;text-align:center';
-        cell.textContent=definitionOf(item,skin)[1];row.append(cell);
+        const [,label,,icon]=definitionOf(item,skin);
+        cell.textContent=icon?displayGlyph({systemImageName:icon}):label;
+        cell.style.overflow='hidden';cell.style.whiteSpace='nowrap';
+        row.append(cell);
     }
     preview.append(row);
 }

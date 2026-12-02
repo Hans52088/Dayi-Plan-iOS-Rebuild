@@ -2,10 +2,11 @@
 engine:
   processors:
     - ascii_composer
+    - lua_processor@*dayi_touch_roots
     - lua_processor@*dayi_homophones*processor
-    - recognizer
     - key_binder
     - speller
+    - recognizer
     - punctuator
     - selector
     - navigator
