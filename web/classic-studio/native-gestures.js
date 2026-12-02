@@ -94,19 +94,24 @@ function applyEditorGestures(skin,type,theme,mode){
                 fontSize:14,center:{x:.5,y:.5},normalColor:previous.normalColor || ink,
                 highlightColor:previous.highlightColor || ink};
             skin[englishLabel]={...skin[label],text:'Easy English'};
-            button.foregroundStyle=[
-                {conditionKey:'rime$is_easy_en',conditionValue:false,styleName:label},
-                {conditionKey:'rime$is_easy_en',conditionValue:true,styleName:englishLabel},
-                ...marks
-            ];
-            const notifications=new Set(styleNames(button.notification));
-            for(const schema of ['dayi_rebuild_basic','dayi_rebuild_continuous','dayi_rebuild_prediction','easy_en']){
+            // A Dayi schema need not define is_easy_en. Always give the idle key a visible label.
+            button.foregroundStyle=marks.length ? [label,...marks] : label;
+            const schemas=['dayi_rebuild_basic','dayi_rebuild_continuous','dayi_rebuild_prediction','easy_en'];
+            const notifications=styleNames(button.notification).filter(ref=>{
+                const state=skin[ref];
+                if(state?.notificationType!=='rime') return true;
+                if(state.rimeNotificationType==='optionChanged') return state.rimeOptionName!=='is_easy_en';
+                return state.rimeNotificationType!=='schemaChanged' || !schemas.includes(state.rimeSchemaID);
+            });
+            for(const schema of schemas){
                 const ref=id+'Schema_'+schema;
+                const text=schema==='easy_en'?englishLabel:label;
+                // 元書 renders the matched notification's foreground AND background.
                 skin[ref]={notificationType:'rime',rimeNotificationType:'schemaChanged',rimeSchemaID:schema,
-                    foregroundStyle:[schema==='easy_en'?englishLabel:label,...marks]};
-                notifications.add(ref);
+                    backgroundStyle:button.backgroundStyle,foregroundStyle:marks.length ? [text,...marks] : text};
+                notifications.push(ref);
             }
-            button.notification=[...notifications];
+            button.notification=notifications;
             // Let 元書 enumerate and activate the schemas deployed on this device.
             const popup=id+'StudioScheme';
             skin[popup+'Background']={buttonStyleType:'geometry',cornerRadius:6,normalColor:theme==='dark'?'#353539':'#E6E6EB'};
