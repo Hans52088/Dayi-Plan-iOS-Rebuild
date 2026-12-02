@@ -281,7 +281,7 @@
         <div class="nav-left">
             <span class="nav-title">⌨️ 鍵盤配置工作室</span>
             <span class="author-badge">版權所有 ＆ 製作：WHY</span>
-            <span class="version-badge">Ver 261202.4（切換方案時更新空白鍵）</span>
+            <span class="version-badge">Ver 261202.5（地球鍵系統圖示）</span>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleEditorTheme()" title="切換日/夜間模式">☀️</button>
     </nav>
@@ -892,7 +892,7 @@
     /* ======================================================================
        PART 1: LAYOUT & COLOR EDITOR (from keyboard_layout_color_tools.html)
        ====================================================================== */
-    const cmdToSfMapT1 = {'NEXTKEYBOARD':'🌐','SHIFT':'sf:shift','BACKSPACE':'sf:delete.left','ENTER':'sf:return','SPACE':'sf:space','TAB':'sf:arrow.right.to.line','SHORT_UNDO':'sf:arrow.uturn.backward','SHORT_DELETETEXT':'sf:delete.left','SHORT_COPY':'sf:doc.on.doc','SHORT_PASTE':'sf:doc.on.clipboard','SHORT_CUT':'sf:scissors','SHORT_SELECTTEXT':'sf:square.dashed','SHORT_HOME':'sf:arrow.left.to.line','SHORT_END':'sf:arrow.right.to.line','SHORT_ONEHANDED':'sf:keyboard.onehanded.left','SHORT_RIME2':'sf:2.circle','SHORT_RIME3':'sf:3.circle'};
+    const cmdToSfMapT1 = {'NEXTKEYBOARD':'sf:globe','SHIFT':'sf:shift','BACKSPACE':'sf:delete.left','ENTER':'sf:return','SPACE':'sf:space','TAB':'sf:arrow.right.to.line','SHORT_UNDO':'sf:arrow.uturn.backward','SHORT_DELETETEXT':'sf:delete.left','SHORT_COPY':'sf:doc.on.doc','SHORT_PASTE':'sf:doc.on.clipboard','SHORT_CUT':'sf:scissors','SHORT_SELECTTEXT':'sf:square.dashed','SHORT_HOME':'sf:arrow.left.to.line','SHORT_END':'sf:arrow.right.to.line','SHORT_ONEHANDED':'sf:keyboard.onehanded.left','SHORT_RIME2':'sf:2.circle','SHORT_RIME3':'sf:3.circle'};
     const symbolMap = {'SEMICOLON':';','COMMA':',','PERIOD':'.','SLASH':'/','NUMERIC':'123','SHIFT':'⇧','BACKSPACE':'⌫','ENTER':'↵','SPACE':' ','TILDEDIRECT':'~','PERIODDIRECT':'.','UNDO':'↩️','DELETETEXT':'⌫ (全刪)','COPY':'📄','PASTE':'📋','CUT':'✂️','SELECTTEXT':'⬚','HOME':'⇤','END':'⇥','NEXTKEYBOARD':'🌐','TAB':'⇥','ONEHANDED':'👈','RIME2':'②','RIME3':'③','NONE':'(無)'};
     const sysCodeMap = {'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','0':'zero','~':'tildeDirect','tildedirect':'tildeDirect',';':'semicolon','semicolon':'semicolon',',':'comma','comma':'comma','.':'period','period':'period','/':'slash','slash':'slash','perioddirect':'periodDirect','globe':'globe','nextkeyboard':'globe','tab':'tab','undo':'undo','deletetext':'deleteText','copy':'copy','paste':'paste','cut':'cut','selecttext':'selectText','home':'home','end':'end','onehanded':'oneHanded','rime2':'rime2','rime3':'rime3','none':'none'};
     const reverseKeyMap = {'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','0':'zero','TILDEDIRECT':'tildeDirect','SEMICOLON':'semicolon','COMMA':'comma','PERIOD':'period','SLASH':'slash','PERIODDIRECT':'periodDirect','BACKSPACE':'backspace','ENTER':'enter','SHIFT':'shift','SPACE':'space','NUMERIC':'numeric','NEXTKEYBOARD':'globe','TAB':'tab','UNDO':'undo','DELETETEXT':'deleteText','COPY':'copy','PASTE':'paste','CUT':'cut','SELECTTEXT':'selectText','HOME':'home','END':'end','ONEHANDED':'onehanded','RIME2':'rime2','RIME3':'rime3','NONE':'none'};
@@ -1028,14 +1028,14 @@
       </form>
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.1/dist/js-yaml.min.js"></script>
-    <script src="skin-controls.js?v=261202.2"></script>
+    <script src="skin-controls.js?v=261202.5"></script>
     <script src="native-gestures.js?v=261202.4"></script>
     <script src="skin-package.js?v=261202.3"></script>
     <script src="classic-base.js"></script>
     <script src="classic-design.js?v=261202.2"></script>
-    <script src="js_part1b.js?v=260421-2228"></script>
-    <script src="js_part1c.js?v=260421-0817"></script>
-    <script src="js_part2.js?v=261202.2"></script>
+    <script src="js_part1b.js?v=261202.5"></script>
+    <script src="js_part1c.js?v=261202.5"></script>
+    <script src="js_part2.js?v=261202.5"></script>
     <script src="js_part2b.js?v=261202.2"></script>
     <script>
     /* ======================================================================

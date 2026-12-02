@@ -125,6 +125,7 @@ function renderKeyboard(){
                     if(upperCode === 'SPACE' || outUpper === 'SPACE') displayChar = '空白鍵';
                     if(upperCode === 'NUMERIC' || outUpper === 'NUMERIC') displayChar = '123';
                     
+                    if(displayCode.startsWith('sf:')) displayChar=sfSymbolEmojiMap[displayCode.slice(3)] || '❖';
                     keyBtn.innerText = displayChar;
 
                     const upData=swipeData.swipe_up[keyChar];

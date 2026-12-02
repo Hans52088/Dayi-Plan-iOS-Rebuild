@@ -110,6 +110,15 @@ function writeEditorRows(skin,mode,theme) {
                 if(name!==fallback) skin[name]=generated[name];
             }
         }
+        if(key.outCode?.toUpperCase()==='NEXTKEYBOARD' && key.code==='sf:globe'){
+            const ref=id+'StudioGlobe';
+            skin[ref]={...styleFor(skin,button.foregroundStyle),buttonStyleType:'systemImage',systemImageName:'globe'};
+            delete skin[ref].text;
+            delete skin[ref].uppercaseText;
+            button.foregroundStyle=ref;
+            button.uppercasedStateForegroundStyle=ref;
+            button.capsLockedStateForegroundStyle=ref;
+        }
         button.size=generated[fallback].size;
         delete button.bounds;
         const code=String(key.outCode || key.code || '');

@@ -56,7 +56,7 @@ function gen(){
                     let isSf = userText.toLowerCase().startsWith('sf:');
                     
                     if (sp === 'globe' || sp === 'nextkeyboard') {
-                        spText = isSf ? userText : (userText || '🌐');
+                        spText = userText || 'sf:globe';
                         specialObjStr = `action: 'nextKeyboard', click: 'nextKeyboard'`;
                     }
                     else if (sp === 'undo') { spText = isSf ? userText : 'sf:arrow.uturn.backward'; specialObjStr = `action: 'shortcut_undo', click: 'shortcut_undo'`; }
@@ -261,6 +261,10 @@ function gen(){
                         addToOverrideMap(`${p}Button`,'foregroundStyle',`['${p}ButtonForegroundStyle']`);
                         // Fix: globe/nextkeyboard 在 Shift/CapsLock 狀態下仍需顯示地球符號且執行切換鍵盤
                         if(sp==='globe'||sp==='nextkeyboard'){
+                            if(rawDisplay==='sf:globe'){
+                                addToOverrideMap(p+'ButtonForegroundStyle','buttonStyleType',"'systemImage'");
+                                addToOverrideMap(p+'ButtonForegroundStyle','systemImageName',"'globe'");
+                            }
                             addToOverrideMap(`${p}Button`,'uppercasedStateForegroundStyle',`['${p}ButtonForegroundStyle']`);
                             addToOverrideMap(`${p}Button`,'capsLockedStateForegroundStyle',`['${p}ButtonForegroundStyle']`);
                             // createButton 預設 isLetter=true 會產生 uppercasedStateAction:{symbol:'GLOBE'}
