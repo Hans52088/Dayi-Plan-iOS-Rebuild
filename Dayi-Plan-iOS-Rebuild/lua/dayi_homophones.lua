@@ -7,7 +7,8 @@ local function load_groups()
     if not file then return by_character end
     for line in file:lines() do
         local group = {}
-        for character in line:gmatch("%S+") do
+        -- Match ASCII separators without relying on the host locale for UTF-8 bytes.
+        for character in line:gmatch("[^ \t\r\n]+") do
             group[#group + 1] = character
         end
         for _, character in ipairs(group) do
@@ -36,7 +37,10 @@ local function processor(key, env)
     if key:release() then return noop end
     local context = env.engine.context
     local event = key:repr()
-    local trigger = event == "Control+apostrophe" or event == "apostrophe"
+    local lookup_key = event == "Control+apostrophe"
+    local trigger = lookup_key or event == "apostrophe"
+    -- An explicit lookup must never fall through to punctuation or the host app.
+    local unavailable = lookup_key and accepted or noop
     local character, legacy = active_lookup(context)
     if character then
         if event == "space" or event == "Tab" or event == "Shift+Tab" or
@@ -59,14 +63,14 @@ local function processor(key, env)
     end
     if not trigger or context.input == "" or context:get_option("ascii_mode") or
         context.caret_pos ~= #context.input then
-        return noop
+        return unavailable
     end
     local candidate = context:get_selected_candidate()
-    if not candidate then return noop end
+    if not candidate then return unavailable end
     local original = candidate:get_genuine()
     if utf8.len(original.text) ~= 1 or original.start ~= 0 or original._end ~= #context.input or
         not get_groups(original.text) then
-        return noop
+        return unavailable
     end
 
     -- Preserve the apostrophe separator if someone continues typing in fluency mode.
