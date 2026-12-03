@@ -194,8 +194,25 @@ local function generate_candidates(category, seg, yield)
 end
 
 local function translator(input, seg, env)
-  local clean_input = input:sub(3)
-
+  -- 支援兩種情況：
+  -- 1. affix_segmentor 移除 prefix 後的輸入（/ 或 /XX）
+  -- 2. 完整輸入（以 ``/ 開頭）
+  
+  local clean_input = input
+  
+  -- 如果是完整輸入（以 `` 開頭），移除 prefix
+  if input:match("^``") then
+    clean_input = input:sub(3)
+  -- 如果不是 extended_mode tag，且不是 `` 開頭，則跳過
+  elseif not seg:has_tag("extended_mode") then
+    return
+  end
+  
+  -- 必須以 / 開頭才是日期時間功能
+  if not clean_input:match("^/") then
+    return
+  end
+  
   -- ``/ 顯示日期時間選單
   if clean_input == "/" then
     local preedit = "《日期時間》▸"

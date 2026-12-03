@@ -3,6 +3,7 @@ engine:
   processors:
     - ascii_composer
     - lua_processor@*dayi_homophones*processor
+    - lua_processor@*dayi_calendar*processor
     - key_binder
     - speller
     - punctuator
@@ -11,11 +12,13 @@ engine:
     - express_editor
   segmentors:
     - ascii_segmentor
+    - lua_segmentor@*dayi_calendar*segmentor
     - abc_segmentor
     - punct_segmentor
     - fallback_segmentor
   translators:
     - punct_translator
+    - lua_translator@*dayi_calendar*translator
     - table_translator
   filters:
     - lua_filter@*dayi_homophones*filter

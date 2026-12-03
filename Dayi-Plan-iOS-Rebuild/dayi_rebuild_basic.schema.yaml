@@ -2,5 +2,5 @@ __include: dayi_rebuild:/
 schema:
   schema_id: dayi_rebuild_basic
   name: 大易四碼・基本
-  version: "0.1.0"
+  version: "0.1.1-calendar.1"
   description: 舊大易四碼字典，逐字選字輸入。

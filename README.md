@@ -11,10 +11,10 @@
 
 ## 安裝到元書
 
-1. 登入 GitHub，開啟 [Dayi-Plan-iOS-Rebuild.zip](install/Dayi-Plan-iOS-Rebuild.zip)，按下載圖示將 ZIP 存到 iPhone 的「檔案」App。
+1. [下載 Calendar V1 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
 2. 開啟元書的「輸入方案」，從右上角 `⋯` 選「匯入方案」，選擇 ZIP。
-3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild`，再啟用你要使用的「大易四碼」方案或「Easy English」。
-4. 在備忘錄試打 `ant` 和 `lbg`，或切換到 Easy English 試打 `worl`。測試完可透過「方案目錄切換」回到舊方案。
+3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1130-Calendar-v1`，再啟用你要使用的「大易四碼」方案或「Easy English」。
+4. 在備忘錄試打 `ant` 和 `lbg`，或切換到 Easy English 試打 `worl`。如需回退，可在「方案目錄切換」選回先前部署的目錄，或重新匯入 [1130 上一版 ZIP](https://raw.githubusercontent.com/Hans52088/Dayi-Plan-iOS-Rebuild/1d694eea54d234e144a265c6d0b17b3814d4c0b8/install/Dayi-Plan-iOS-Rebuild.zip)。
 
 如果已安裝重製版並想保留自造詞，更新前先備份目前的方案目錄。也可以將 ZIP 中的 `easy_en.schema.yaml`、`easy_en.dict.yaml` 和 `lua/easy_en_spacing.lua` 複製到現有方案目錄的相同位置，在 `default.custom.yaml` 的 `schema_list` 加入 `- schema: easy_en`，再重新部署。
 
@@ -48,7 +48,7 @@
 
 ### 空白鍵切換方案與日期時間
 
-更新輸入方案 ZIP 並重新部署，再用經典版工作室匯出及匯入皮膚。長按空白鍵，看到「切換方案」後放開，再從元書清單點選「大易四碼・基本」、「大易四碼・連續輸入」、「大易四碼・聯想字」或「Easy English」。這份清單來自手機已部署的方案。輕點空白鍵仍用來選字。此版方案未包含後來新增的日期時間候選功能。工作室會使用皮膚名稱作為匯出檔名及壓縮包的最外層目錄。
+更新輸入方案 ZIP 並重新部署，再用經典版工作室匯出及匯入皮膚。長按空白鍵，看到「切換方案」後放開，再從元書清單點選「大易四碼・基本」、「大易四碼・連續輸入」、「大易四碼・聯想字」或「Easy English」。這份清單來自手機已部署的方案。輕點空白鍵仍用來選字。在任一大易方案，完成組字後可長按字母區逗號選時間、日期、中文、民國或日本格式，或長按句點選英文、農曆、組合、時區或節氣。選取類別後再點候選上屏。工作室會使用皮膚名稱作為匯出檔名及壓縮包的最外層目錄。
 
 ## 大易鍵盤配置工作室
 
@@ -74,6 +74,6 @@
 
 執行 `python3 package.py` 產生 `dist/Dayi-Plan-iOS-Rebuild.zip`。
 
-四種方案已在 Linux librime 1.13.1 部署並試打，聯想模式使用以 Darts-clone 建置的 `librime-predict`，中譯英及 Easy English 使用 `librime-lua`。已驗證大易基本選字、數字與符號字根、連續組字、原碼送出、簡繁切換、同音字、聯想選字與退格收起、中譯英選字，以及英文單字補全和選字加空格。iPhone 上的匯入、候選欄和皮膚按鍵仍待實機確認。
+四種方案已在 Linux librime 1.13.1 部署並試打，聯想模式使用以 Darts-clone 建置的 `librime-predict`，中譯英及 Easy English 使用 `librime-lua`。已驗證大易基本選字、數字與符號字根、連續組字、原碼送出、簡繁切換、同音字、聯想選字與退格收起、中譯英選字，以及英文單字補全和選字加空格。Calendar V1 已在 iPhone 元書驗證逗號、句點長按及日常拆碼。
 
 大易與 Easy English 字典、標點設定與 `predict.db` 取自原專案快照 `76b4f0853f0367c33b0d73a318f4bec67395ee4d`。 [原專案快照](https://github.com/Hans52088/Dayi-Plan-iOS/tree/76b4f0853f0367c33b0d73a318f4bec67395ee4d) · [librime-predict](https://github.com/rime/librime-predict)
