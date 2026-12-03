@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 SCHEME_DIR = ROOT / "Dayi-Plan-iOS-Rebuild"
-ARCHIVE_ROOT = "Dayi-Plan-iOS-Rebuild-1203"
+ARCHIVE_ROOT = "Dayi-Plan-iOS-Rebuild-1130-Calendar-v1"
 SCHEME_FILES = (
     "default.custom.yaml",
     "dayi_rebuild.yaml",
