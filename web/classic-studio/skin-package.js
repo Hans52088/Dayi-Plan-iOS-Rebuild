@@ -122,6 +122,26 @@ function drawDemoHalf(ctx,skin,dark){
     });
     ctx.restore();
 }
+function restoreHomophoneKey(skin){
+    const key=skin.numericButton;
+    if(key?.action?.keyboardType!=='numeric' || !nativeCells(skin.keyboardLayout).includes('numericButton')) return;
+    const notifications=styleNames(key.notification);
+    // Keep the skin's own behavior when it already defines the composing state.
+    if(notifications.some(ref=>{
+        const state=skin[ref];
+        return state?.notificationType==='preeditChanged' && state.preeditIsEmpty===false;
+    })) return;
+    const foreground=mainStyles(key.foregroundStyle).map(ref=>skin[ref])
+        .find(style=>style?.buttonStyleType==='text' && style.text==='123');
+    if(!foreground) return;
+    const label='numericButtonStudioHomophoneLabel';
+    const state='numericButtonStudioHomophonePreedit';
+    skin[label]={...foreground,text:'同音',fontSize:16};
+    delete skin[label].uppercaseText;
+    skin[state]={notificationType:'preeditChanged',preeditIsEmpty:false,
+        action:{character:"'"},backgroundStyle:key.backgroundStyle,foregroundStyle:label};
+    key.notification=[...notifications,state];
+}
 async function finishSkinPackage(zip){
     const names=Object.keys(zip.files).filter(p=>!p.includes('__MACOSX'));
     const path=names.find(p=>/(^|\/)config\.yaml$/.test(p));
@@ -162,6 +182,7 @@ async function finishSkinPackage(zip){
                 const mode=(stem===device.portrait?'portrait':'landscape')+(type==='pinyin'?'Pinyin':'En');
                 applyEditorGestures(skin,type,theme,mode);
                 applyKeyboardPalette(skin,mode,theme);
+                if(type==='pinyin') restoreHomophoneKey(skin);
                 const dark=theme==='dark', ink=dark?'#FFFFFF':'#000000';
                 for(const orientation of ['horizontal','vertical']){
                     const area=orientation+'Candidates';
