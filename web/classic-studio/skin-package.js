@@ -127,10 +127,13 @@ function restoreHomophoneKey(skin){
     if(key?.action?.keyboardType!=='numeric' || !nativeCells(skin.keyboardLayout).includes('numericButton')) return;
     const notifications=styleNames(key.notification);
     // Keep the skin's own behavior when it already defines the composing state.
-    if(notifications.some(ref=>{
-        const state=skin[ref];
-        return state?.notificationType==='preeditChanged' && state.preeditIsEmpty===false;
-    })) return;
+    const existing=notifications.map(ref=>skin[ref]).find(state=>
+        state?.notificationType==='preeditChanged' && state.preeditIsEmpty===false);
+    if(existing){
+        const isHomophone=styleNames(existing.foregroundStyle).some(ref=>skin[ref]?.text==='同音');
+        if(isHomophone && existing.action?.character==="'") existing.action={sendKeys:"Control+'"};
+        return;
+    }
     const foreground=mainStyles(key.foregroundStyle).map(ref=>skin[ref])
         .find(style=>style?.buttonStyleType==='text' && style.text==='123');
     if(!foreground) return;
@@ -139,7 +142,7 @@ function restoreHomophoneKey(skin){
     skin[label]={...foreground,text:'同音',fontSize:16};
     delete skin[label].uppercaseText;
     skin[state]={notificationType:'preeditChanged',preeditIsEmpty:false,
-        action:{character:"'"},backgroundStyle:key.backgroundStyle,foregroundStyle:label};
+        action:{sendKeys:"Control+'"},backgroundStyle:key.backgroundStyle,foregroundStyle:label};
     key.notification=[...notifications,state];
 }
 async function finishSkinPackage(zip){
