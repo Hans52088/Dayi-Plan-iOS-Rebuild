@@ -11,7 +11,7 @@
 
 ## 安裝到元書
 
-1. [下載 Calendar V1 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild-1130-Calendar-v1.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
+1. [下載 Calendar V1 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild-1203.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
 2. 開啟元書的「輸入方案」，從右上角 `⋯` 選「匯入方案」，選擇 ZIP。
 3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1130-Calendar-v1`，再啟用你要使用的「大易四碼」方案或「Easy English」。
 4. 在備忘錄試打 `ant` 和 `lbg`，或切換到 Easy English 試打 `worl`。如需回退，可在「方案目錄切換」選回先前部署的目錄，或重新匯入 [1130 上一版 ZIP](https://raw.githubusercontent.com/Hans52088/Dayi-Plan-iOS-Rebuild/1d694eea54d234e144a265c6d0b17b3814d4c0b8/install/Dayi-Plan-iOS-Rebuild.zip)。
