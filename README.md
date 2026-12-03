@@ -11,16 +11,16 @@
 
 ## 安裝到元書
 
-1. [下載 Calendar V1 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
+1. [下載 Calendar V1 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild-1203.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
 2. 開啟元書的「輸入方案」，從右上角 `⋯` 選「匯入方案」，選擇 ZIP。
-3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1130-Calendar-v1`，再啟用你要使用的「大易四碼」方案或「Easy English」。
+3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1203`，再啟用你要使用的「大易四碼」方案或「Easy English」。
 4. 在備忘錄試打 `ant` 和 `lbg`，或切換到 Easy English 試打 `worl`。如需回退，可在「方案目錄切換」選回先前部署的目錄，或重新匯入 [1130 上一版 ZIP](https://raw.githubusercontent.com/Hans52088/Dayi-Plan-iOS-Rebuild/1d694eea54d234e144a265c6d0b17b3814d4c0b8/install/Dayi-Plan-iOS-Rebuild.zip)。
 
 如果已安裝重製版並想保留自造詞，更新前先備份目前的方案目錄。也可以將 ZIP 中的 `easy_en.schema.yaml`、`easy_en.dict.yaml` 和 `lua/easy_en_spacing.lua` 複製到現有方案目錄的相同位置，在 `default.custom.yaml` 的 `schema_list` 加入 `- schema: easy_en`，再重新部署。
 
 大易字根包含 `0–9` 與 `, . / ;`。如果元書目前使用的皮膚沒有送出某個字根鍵，請換到能送出該鍵的配置，或用外接鍵盤測試。外接鍵盤可用 `A–H` 選擇當頁候選，`Tab` 和 `Shift+Tab` 換頁。`<` 和 `>` 可輸入 `，` 和 `。`。
 
-在手機驗證拆碼時，可切到「大易四碼・基本」逐鍵輸入 `1e5` 或 `1er5`，打完再按空白，兩者都能輸入「試」。若打到第二鍵就選字，備份現用方案目錄後，匯入最新版方案 ZIP 並重新部署。此安裝包與使用者實機確認可組字的版本逐位元相同。
+在手機驗證拆碼時，可切到「大易四碼・基本」逐鍵輸入 `1e5` 或 `1er5`，打完再按空白，兩者都能輸入「試」。若打到第二鍵就選字，備份現用方案目錄後，匯入最新版方案 ZIP 並重新部署。此安裝包內的方案檔案與使用者實機驗收的 Calendar V1 相同。
 
 如果匯入後看不到方案，先確認選取的目錄直層有 `default.custom.yaml` 和 `*.schema.yaml`，再重新部署。選了聯想模式卻沒有候選時，可先改用基本模式確認字根輸入。 [元書官方方案匯入說明](https://ihsiao.com/apps/hamster/v3/docs/guides/schema/) · [元書更新日誌](https://ihsiao.com/apps/hamster/v3/docs/logs/)
 
@@ -71,7 +71,7 @@
 
 ## 建置與驗證
 
-執行 `python3 package.py` 產生 `dist/Dayi-Plan-iOS-Rebuild.zip`。
+執行 `python3 package.py` 產生 `dist/Dayi-Plan-iOS-Rebuild-1203.zip`。
 
 四種方案已在 Linux librime 1.13.1 部署並試打，聯想模式使用以 Darts-clone 建置的 `librime-predict`，中譯英及 Easy English 使用 `librime-lua`。已驗證大易基本選字、數字與符號字根、連續組字、原碼送出、簡繁切換、同音字、聯想選字與退格收起、中譯英選字，以及英文單字補全和選字加空格。Calendar V1 已在 iPhone 元書驗證逗號、句點長按及日常拆碼。
 

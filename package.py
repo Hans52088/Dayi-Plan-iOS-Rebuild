@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 SCHEME_DIR = ROOT / "Dayi-Plan-iOS-Rebuild"
-ARCHIVE_ROOT = "Dayi-Plan-iOS-Rebuild-1130-Calendar-v1"
+ARCHIVE_ROOT = "Dayi-Plan-iOS-Rebuild-1203"
 SCHEME_FILES = (
     "default.custom.yaml",
     "dayi_rebuild.yaml",
@@ -36,7 +36,7 @@ def main():
         if not (SCHEME_DIR / name).is_file():
             raise FileNotFoundError(SCHEME_DIR / name)
 
-    destination = ROOT / "dist" / f"{SCHEME_DIR.name}.zip"
+    destination = ROOT / "dist" / f"{ARCHIVE_ROOT}.zip"
     destination.parent.mkdir(exist_ok=True)
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
         for name in SCHEME_FILES:
