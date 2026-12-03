@@ -13,20 +13,20 @@
 
 1. [下載Dayi-Plan-iOS重製版本主程式 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild-1203.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
 2. 開啟元書的「輸入方案」，從右上角 `⋯` 選「匯入方案」，選擇 ZIP。
-3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1130-Calendar-v1`，再啟用你要使用的「大易四碼」方案或「Easy English」。
-4. 在備忘錄試打 `ant` 和 `lbg`，或切換到 Easy English 試打 `worl`。如需回退，可在「方案目錄切換」選回先前部署的目錄，或重新匯入 [1130 上一版 ZIP](https://raw.githubusercontent.com/Hans52088/Dayi-Plan-iOS-Rebuild/1d694eea54d234e144a265c6d0b17b3814d4c0b8/install/Dayi-Plan-iOS-Rebuild.zip)。
+3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1203`，再啟用你要使用的「大易四碼」方案或「Easy English」。
+4. 在備忘錄試打 `ant` 和 `lbg`，或切換到 Easy English 試打 `worl`。
 
 如果已安裝重製版並想保留自造詞，更新前先備份目前的方案目錄。也可以將 ZIP 中的 `easy_en.schema.yaml`、`easy_en.dict.yaml` 和 `lua/easy_en_spacing.lua` 複製到現有方案目錄的相同位置，在 `default.custom.yaml` 的 `schema_list` 加入 `- schema: easy_en`，再重新部署。
 
 大易字根包含 `0–9` 與 `, . / ;`。如果元書目前使用的皮膚沒有送出某個字根鍵，請換到能送出該鍵的配置，或用外接鍵盤測試。外接鍵盤可用 `A–H` 選擇當頁候選，`Tab` 和 `Shift+Tab` 換頁。`<` 和 `>` 可輸入 `，` 和 `。`。
 
-在手機驗證拆碼時，可切到「大易四碼・基本」逐鍵輸入 `1e5` 或 `1er5`，打完再按空白，兩者都能輸入「試」。若打到第二鍵就選字，備份現用方案目錄後，匯入最新版方案 ZIP 並重新部署。正式安裝 ZIP 使用 iPhone 已驗收的 Calendar V1 原始封裝。
+在手機驗證拆碼時，可切到「大易四碼・基本」逐鍵輸入 `1e5` 或 `1er5`，打完再按空白，兩者都能輸入「試」。若打到第二鍵就選字，備份現用方案目錄後，匯入最新版方案 ZIP 並重新部署。
 
 如果匯入後看不到方案，先確認選取的目錄直層有 `default.custom.yaml` 和 `*.schema.yaml`，再重新部署。選了聯想模式卻沒有候選時，可先改用基本模式確認字根輸入。 [元書官方方案匯入說明](https://ihsiao.com/apps/hamster/v3/docs/guides/schema/) · [元書更新日誌](https://ihsiao.com/apps/hamster/v3/docs/logs/)
 
 ## 選定、同音字、簡繁
 
-先更新輸入方案 ZIP，再用工作室重新匯出正在使用的皮膚。匯入原有 .cskin 後，工作室會為一般換行鍵加上組字時的「選定」，也會為中文的 123 鍵加上組字時的「同音」。皮膚需在元書匯入並選用。 [鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/) · [匯入操作說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
+先更新輸入方案 ZIP，再用工作室重新匯出正在使用的皮膚。匯入原有 .cskin 後，工作室會為一般換行鍵加上組字時的「選定」，也會為中文的 123 鍵加上組字時的「同音」。皮膚需在元書匯入並選用。 [經典版鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/classic/)· [匯入操作說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
 
 | 要做什麼 | 試打方式 |
 | --- | --- |
@@ -56,8 +56,8 @@
 
 匯出前可切換「預覽夜間模式配色」檢查鍵盤。日間與夜間各自使用預覽的按鍵配色，工具列文字與圖示會依鍵盤底色選用黑色或白色。同一佈局的上滑、下滑標示使用共同字級，依最窄可用空間縮放，多字標示在鍵內置中。聯想候選列日間使用黑字，夜間使用白字。
 
-偏好原本三個分頁的使用者可開啟經典版，匯入舊版大易 `.cskin`，在「佈局與配色」設定字級、間距、圓角、邊框粗細及顏色。也可以直接按「＋ 新增一排按鍵」從空白設計，設定每排鍵數、輸出和標示。在「工具列編輯」先選中文或英文，該語言的豎屏與橫屏共用一份工具列。再選「新增工具」，選擇功能和內建圖示，也可直接輸入符號或文字。用「空白佔位」和左右箭頭排列，最多 10 格。按「套用工具列」才會更新鍵盤預覽與匯出內容。確認鍵盤預覽後按「匯出 .cskin」，到元書的「鍵盤皮膚」匯入並選取。若看到元書自己的工具列，可在「工具欄設定」關閉「啟用自定義工具欄」。 [開啟經典版鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/classic/)
-
+偏好原本三個分頁的使用者可開啟經典版，匯入舊版大易 `.cskin`，在「佈局與配色」設定字級、間距、圓角、邊框粗細及顏色。也可以直接按「＋ 新增一排按鍵」從空白設計，設定每排鍵數、輸出和標示。在「工具列編輯」先選中文或英文，該語言的豎屏與橫屏共用一份工具列。再選「新增工具」，選擇功能和內建圖示，也可直接輸入符號或文字。用「空白佔位」和左右箭頭排列，最多 10 格。按「套用工具列」才會更新鍵盤預覽與匯出內容。確認鍵盤預覽後按「匯出 .cskin」，到元書的「鍵盤皮膚」匯入並選取。若看到元書自己的工具列，可在「工具欄設定」關閉「啟用自定義工具欄」。
+[開啟經典版鍵盤配置工作室](https://dayi-keyboard-studio.hans-1492.chatgpt.site/classic/)
 - [閱讀操作與匯入說明](https://dayi-keyboard-studio.hans-1492.chatgpt.site/guide/)
 
 工作室和操作說明可公開使用，無需登入。每位使用者可在自己的瀏覽器編輯鍵盤配置，再匯出元書皮膚。
@@ -71,7 +71,7 @@
 
 ## 建置與驗證
 
-執行 `python3 package.py` 產生 `dist/Dayi-Plan-iOS-Rebuild-1130-Calendar-v1.zip`。
+執行 `python3 package.py` 產生 `dist/Dayi-Plan-iOS-Rebuild-1203.zip`。
 
 四種方案已在 Linux librime 1.13.1 部署並試打，聯想模式使用以 Darts-clone 建置的 `librime-predict`，中譯英及 Easy English 使用 `librime-lua`。已驗證大易基本選字、數字與符號字根、連續組字、原碼送出、簡繁切換、同音字、聯想選字與退格收起、中譯英選字，以及英文單字補全和選字加空格。Calendar V1 已在 iPhone 元書驗證逗號、句點長按及日常拆碼。
 
