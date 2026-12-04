@@ -201,6 +201,13 @@ function applyEditorGestures(skin,type,theme,mode){
                 selectedIndex:hints.selectedIndex ?? 0},ink);
         }
     }));
+    // Older Studio exports could leave standalone popup items after replacing a key.
+    // Treat the generated menu, items, and labels as a group when checking references.
+    for(const name of Object.keys(skin)){
+        if(/^classicKey\d+_\d+(?:Hold|Hint\d+(?:Label)?|StudioHold(?:Item\d+(?:Label)?)?)$/.test(name)){
+            detached.add(name);
+        }
+    }
     discardUnreferencedPopupDefinitions(skin,detached);
     for(const {style,width,padding,em} of legends){
         style.fontSize=Math.min(style.fontSize, Math.max(1,width-2*padding)/Math.max(.01,em));
