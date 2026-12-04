@@ -145,6 +145,41 @@ function restoreHomophoneKey(skin){
         action:{sendKeys:"Control+'"},backgroundStyle:key.backgroundStyle,foregroundStyle:label};
     key.notification=[...notifications,state];
 }
+async function checkRemovedHints(zip,root,config){
+    // Cached keyboards can contain old actions even when their YAML has changed.
+    for(const name of Object.keys(zip.files)){
+        if(name.startsWith(root) && name.endsWith('.keyboard')) zip.remove(name);
+    }
+    if(!removedHintText.size) return;
+    const files=new Map();
+    for(const [name,entry] of Object.entries(zip.files)){
+        if(!entry.dir && name.startsWith(root)) files.set(name.slice(root.length),await entry.async('string'));
+    }
+    const containsRemoved=source=>{
+        const decoded=source.replace(/\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi,
+            (_,wide,narrow)=>String.fromCharCode(parseInt(wide || narrow,16)));
+        for(const value of removedHintText){
+            if(value.length>=5 && decoded.includes(value)) return true;
+            if([JSON.stringify(value),"'"+value.replaceAll("'","''")+"'"].some(text=>decoded.includes(text))) return true;
+            if(decoded.split('\n').some(line=>line.trimEnd().endsWith(': '+value))) return true;
+        }
+        return false;
+    };
+    for(const [path,source] of files){
+        if(!containsRemoved(source)) continue;
+        const basename=path.split('/').at(-1);
+        const backup=/\.(?:libsonnet|jsonnet).+$/.test(basename) ||
+            /^(?:light|dark)\/[^/]+\.yaml$/.test(path) && source.includes('keyboardLayout');
+        const stem=basename.replace(/\.yaml$/,'');
+        const referenced=JSON.stringify(config).includes(JSON.stringify(stem)) ||
+            [...files].some(([other,text])=>other!==path && text.includes(basename));
+        if(backup && !referenced){
+            zip.remove(root+path);
+        }else{
+            throw Error('皮膚包的其他設定仍有已刪除的長按文字，已停止匯出。請檢查中文與英文是否都已刪除同一項內容。');
+        }
+    }
+}
 async function finishSkinPackage(zip){
     const names=Object.keys(zip.files).filter(p=>!p.includes('__MACOSX'));
     const path=names.find(p=>/(^|\/)config\.yaml$/.test(p));
@@ -248,6 +283,7 @@ async function finishSkinPackage(zip){
             zip.file(main.name,source.trimEnd()+'\n'+marker+'\n+ ('+build+')\n+ {"config.yaml":'+JSON.stringify(jsyaml.dump(config))+'}\n');
         }
     }
+    await checkRemovedHints(zip,root,config);
     if(!validFolder(config.name)) throw Error('請在皮膚資訊填寫可作為目錄的名稱。');
     const packaged=new JSZip();
     for(const [name,entry] of Object.entries(zip.files)){

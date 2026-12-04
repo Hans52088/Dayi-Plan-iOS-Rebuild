@@ -190,7 +190,22 @@ function repairPhoneStyles(skin,mode,theme){
     }
 }
 function patchSkin(skin,mode,theme) {
+    const orphaned=new Map();
+    const type=toolbarLanguage(mode)==='Pinyin'?'pinyin':'alphabetic';
+    for(const id of nativeCells(skin.keyboardLayout)){
+        const button=skin[id];
+        const symbol=button?.action?.character ?? button?.action?.symbol;
+        const key=symbol===';'?'semicolon':symbol==='/'?'slash':null;
+        if(!key) continue;
+        const menu=hintSymbolsData[type]?.[key];
+        if(!step3Loaded && !menu?.cleared && !menu?.list?.length) continue;
+        for(const name of popupDefinitions(skin,[button.hintSymbolsStyle,button.hintSymbolsGridStyle])){
+            orphaned.set(name,JSON.stringify(menu?.list || []));
+        }
+    }
     writeEditorRows(skin,mode,theme);
+    const discarded=discardUnreferencedPopupDefinitions(skin,new Set(orphaned.keys()));
+    for(const item of discarded) rememberRemovedHint(item,orphaned.get(item.name));
     const sizes = new Map();
     for (const row of layouts[mode].rows) for (const key of row.keys)
         if (key.fontEdited && key.fontSize > 0) sizes.set(getCellName(key),key.fontSize);

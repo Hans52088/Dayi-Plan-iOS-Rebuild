@@ -42,7 +42,7 @@ function punctuationHints(data, forTemplate=false){
             const aliases=[name,name+'Button',symbol];
             const existing=aliases.map(key=>hints[key]).filter(Boolean);
             if(!existing.length) continue;
-            const menu=existing.find(value=>value.list?.length) || existing[0];
+            const menu=existing[0];
             for(const key of aliases) delete hints[key];
             hints[forTemplate?symbol:name]=menu;
         }

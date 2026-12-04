@@ -1,3 +1,49 @@
+const removedHintText=new Set();
+function rememberRemovedHint(item,keep){
+    const remember=value=>{
+        if(!keep?.includes(JSON.stringify(value).slice(1,-1))) removedHintText.add(value);
+    };
+    const collect=value=>{
+        if(typeof value==='string'){
+            if(value.trim().length>=2 && !value.startsWith('#')) remember(value);
+        }else if(value && typeof value==='object') Object.values(value).forEach(collect);
+    };
+    for(const [kind,value] of Object.entries(item.action || {})){
+        if(['symbol','character','snippet','phrase','sendKeys','text','insertText','combine'].includes(kind)) collect(value);
+    }
+    if(item.label?.text?.trim().length>=4) remember(item.label.text);
+}
+function popupDefinitions(skin,value,found=new Set()){
+    if(typeof value==='string' && Object.hasOwn(skin,value) && !found.has(value)){
+        found.add(value);
+        popupDefinitions(skin,skin[value],found);
+    }else if(value && typeof value==='object'){
+        Object.values(value).forEach(child=>popupDefinitions(skin,child,found));
+    }
+    return found;
+}
+function detachPopup(skin,button,detached,remember){
+    for(const property of ['hintSymbolsStyle','hintSymbolsGridStyle']){
+        if(!button[property]) continue;
+        for(const name of popupDefinitions(skin,button[property])){
+            detached.add(name);
+            const item=skin[name];
+            if(remember) rememberRemovedHint({action:item?.action,label:styleFor(skin,item?.foregroundStyle)});
+        }
+        button[property]=null;
+    }
+}
+function discardUnreferencedPopupDefinitions(skin,detached){
+    const retained=new Set();
+    for(const [name,value] of Object.entries(skin)){
+        if(!detached.has(name)) popupDefinitions(skin,value,retained);
+    }
+    const discard=[...detached].filter(name=>!retained.has(name));
+    const items=discard.map(name=>({name,action:skin[name]?.action,label:styleFor(skin,skin[name]?.foregroundStyle)}));
+    for(const name of discard) delete skin[name];
+    return items;
+}
+
 // Resolve the editor's gesture tables into the same native buttons 元書 displays.
 function popupItems(skin,id,button,items,settings,ink){
     const popup=id+'StudioHold';
@@ -16,6 +62,8 @@ function applyEditorGestures(skin,type,theme,mode){
     const data=type==='alphabetic' && window.swipeDataEn ? window.swipeDataEn : swipeData;
     const rows=demoRows(skin.keyboardLayout);
     const legends=[];
+    const detached=new Set();
+    const resolved=new Set(rows.flat());
     const measure=document.createElement('canvas').getContext('2d');
     measure.font='100px -apple-system, sans-serif';
     const aliases={',':'comma','.':'period','/':'slash',';':'semicolon','~':'tildedirect'};
@@ -79,7 +127,34 @@ function applyEditorGestures(skin,type,theme,mode){
             }
         }
         let hints=keys.map(key=>hintSymbolsData[type]?.[key]).find(Boolean);
-        if(!hints && type==='pinyin' && ['comma','period'].includes(keys[0])){
+        const punctuation=['semicolon','slash'].includes(keys[0]) ? keys[0] : null;
+        if(hints && !hints.cleared && !hints.list?.length) hints=undefined;
+        if(punctuation && !hints && step3Loaded) hints={list:[]};
+        if(hints && button.action!=='space'){
+            const previous=skin[button.hintSymbolsStyle] || {};
+            const pending=new Set(removedHintText);
+            detachPopup(skin,button,detached,Boolean(punctuation));
+            if(punctuation){
+                const symbol=punctuation==='semicolon'?';':'/';
+                for(const [name,oldButton] of Object.entries(skin)){
+                    if(resolved.has(name)) continue;
+                    if(name===punctuation+'Button' || oldButton?.action?.character===symbol || oldButton?.action?.symbol===symbol){
+                        detachPopup(skin,oldButton,detached,true);
+                    }
+                }
+            }
+            if(hints.list?.length){
+                // Text deliberately kept in the edited menu is not a removed value.
+                const keep=JSON.stringify(hints.list);
+                for(const text of removedHintText){
+                    if(!pending.has(text) && keep.includes(JSON.stringify(text).slice(1,-1))) removedHintText.delete(text);
+                }
+                popupItems(skin,id,button,hints.list,{...previous,size:hints.size || previous.size || {width:44,height:48},
+                    selectedIndex:Math.min(hints.selectedIndex ?? 0,hints.list.length-1)},ink);
+            }
+        }
+        const useDefault=!hints && type==='pinyin' && ['comma','period'].includes(keys[0]);
+        if(useDefault){
             const first=keys[0]==='comma'?0:5;
             const labels=['時間','日期','中文','民國','日本','英文','農曆','組合','時區','節氣'];
             hints={list:labels.slice(first,first+5).map((text,i)=>({
@@ -120,12 +195,13 @@ function applyEditorGestures(skin,type,theme,mode){
                 {size:{width:80,height:40},selectedIndex:0,backgroundStyle:popup+'Background',selectedBackgroundStyle:popup+'Selected'},ink);
             delete button.hintSymbolsGridStyle;
             delete button.repeatAction;
-        }else if(hints?.list?.length){
+        }else if(useDefault){
             const previous=skin[button.hintSymbolsStyle] || {};
             popupItems(skin,id,button,hints.list,{...previous,size:hints.size || previous.size || {width:44,height:48},
                 selectedIndex:hints.selectedIndex ?? 0},ink);
         }
     }));
+    discardUnreferencedPopupDefinitions(skin,detached);
     for(const {style,width,padding,em} of legends){
         style.fontSize=Math.min(style.fontSize, Math.max(1,width-2*padding)/Math.max(.01,em));
         const margin=Math.min(.5,(padding+em*style.fontSize/2)/width);
