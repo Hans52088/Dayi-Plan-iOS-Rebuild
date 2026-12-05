@@ -180,6 +180,56 @@ async function checkRemovedHints(zip,root,config){
         }
     }
 }
+function keyboardStems(layout){
+    const phone=layout?.phone || layout?.iPhone;
+    const pad=layout?.pad || layout?.iPad;
+    return [phone?.portrait,phone?.landscape,pad?.portrait,pad?.landscape,pad?.floating]
+        .filter(stem=>typeof stem==='string' && stem);
+}
+async function writeDirectNumericLayouts(zip,root,config){
+    const mainStems=new Set([...keyboardStems(config.pinyin),...keyboardStems(config.alphabetic)]);
+    const numericStems=new Set(keyboardStems(config.numeric || config.numberPad));
+    const layouts={};
+    for(const stem of numericStems){
+        if(mainStems.has(stem)) continue;
+        for(const theme of ['light','dark']){
+            const relative=theme+'/'+stem+'.yaml', entry=zip.file(root+relative);
+            if(!entry) continue;
+            const skin=jsyaml.load(await entry.async('string'));
+            if(!skin?.keyboardLayout) continue;
+            let isNumeric=false;
+            for(const id of nativeCells(skin.keyboardLayout)){
+                const button=skin[id];
+                if(button?.type==='numericSymbols' && button.useRimeEngine===true){
+                    // The native collection reads its actions from device settings.
+                    // Use the Dayi side symbols with explicit direct actions in the skin.
+                    const dataSource=id+'StudioDirectSymbols';
+                    const cellStyle=id+'StudioDirectSymbolCell';
+                    const foregroundStyle=id+'StudioDirectSymbolText';
+                    const ink=theme==='dark'?'#FFFFFF':'#171717';
+                    skin[dataSource]=Array.from('@%-+×/:,#?',label=>({label,action:{symbol:label}}));
+                    skin[cellStyle]={foregroundStyle};
+                    skin[foregroundStyle]={buttonStyleType:'text',fontSize:22,normalColor:ink,highlightColor:ink};
+                    Object.assign(button,{type:'symbols',dataSource,cellStyle,maximumRow:4});
+                    delete button.useRimeEngine;
+                    isNumeric=true;
+                }
+                const action=button?.action;
+                if(typeof action?.character==='string' && /^[0-9]$/.test(action.character)){
+                    button.action={symbol:action.character};
+                    isNumeric=true;
+                }else if(typeof action?.symbol==='string' && /^[0-9]$/.test(action.symbol)){
+                    isNumeric=true;
+                }
+            }
+            if(isNumeric){
+                zip.file(root+relative,JSON.stringify(skin));
+                layouts[relative]=skin;
+            }
+        }
+    }
+    return layouts;
+}
 async function finishSkinPackage(zip){
     const names=Object.keys(zip.files).filter(p=>!p.includes('__MACOSX'));
     const path=names.find(p=>/(^|\/)config\.yaml$/.test(p));
@@ -263,6 +313,7 @@ async function finishSkinPackage(zip){
             }
         }
     }
+    const numericLayouts=await writeDirectNumericLayouts(zip,root,config);
     const portrait=(config.pinyin?.phone || config.pinyin?.iPhone)?.portrait;
     for(const theme of ['light','dark']){
         const entry=zip.file(root+theme+'/'+portrait+'.yaml') || zip.file(root+'light/'+portrait+'.yaml');
@@ -280,7 +331,14 @@ async function finishSkinPackage(zip){
             zip.file(overrides,JSON.stringify(toolbarOverrides));
             const build='local tools = import "classicToolbar.libsonnet";\n'+
                 '{ [path]: std.toString(std.parseJson(super[path]) + tools[path]) for path in std.objectFields(tools) }';
-            zip.file(main.name,source.trimEnd()+'\n'+marker+'\n+ ('+build+')\n+ {"config.yaml":'+JSON.stringify(jsyaml.dump(config))+'}\n');
+            let numericBuild='';
+            if(Object.keys(numericLayouts).length){
+                zip.file(root+'jsonnet/classicNumericLayouts.libsonnet',JSON.stringify(numericLayouts));
+                numericBuild='\n+ (local numeric = import "classicNumericLayouts.libsonnet"; '+
+                    '{ [path]: std.toString(numeric[path]) for path in std.objectFields(numeric) })';
+            }
+            zip.file(main.name,source.trimEnd()+'\n'+marker+'\n+ ('+build+')'+numericBuild+
+                '\n+ {"config.yaml":'+JSON.stringify(jsyaml.dump(config))+'}\n');
         }
     }
     await checkRemovedHints(zip,root,config);
