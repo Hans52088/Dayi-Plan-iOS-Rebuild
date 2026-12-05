@@ -200,10 +200,10 @@ async function writeDirectNumericLayouts(zip,root,config){
             let isNumeric=false;
             for(const id of nativeCells(skin.keyboardLayout)){
                 const button=skin[id];
+                const dataSource=id+'StudioDirectSymbols';
                 if(button?.type==='numericSymbols' && button.useRimeEngine===true){
                     // The native collection reads its actions from device settings.
                     // Use the Dayi side symbols with explicit direct actions in the skin.
-                    const dataSource=id+'StudioDirectSymbols';
                     const cellStyle=id+'StudioDirectSymbolCell';
                     const foregroundStyle=id+'StudioDirectSymbolText';
                     const ink=theme==='dark'?'#FFFFFF':'#171717';
@@ -212,6 +212,16 @@ async function writeDirectNumericLayouts(zip,root,config){
                     skin[foregroundStyle]={buttonStyleType:'text',fontSize:22,normalColor:ink,highlightColor:ink};
                     Object.assign(button,{type:'symbols',dataSource,cellStyle,maximumRow:4});
                     delete button.useRimeEngine;
+                    isNumeric=true;
+                }
+                if(button?.type==='symbols' && button.dataSource===dataSource && Array.isArray(skin[dataSource])){
+                    // These symbols can trigger 元書's automatic return to the primary keyboard.
+                    for(const item of skin[dataSource]){
+                        const symbol=item?.action?.symbol;
+                        if(symbol===':' || symbol===',' || symbol==='#'){
+                            item.action={combine:[item.action,{keyboardType:'numeric'}]};
+                        }
+                    }
                     isNumeric=true;
                 }
                 const action=button?.action;
