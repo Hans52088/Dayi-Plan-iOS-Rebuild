@@ -1,8 +1,0 @@
-/dist/
-__pycache__/
-.DS_Store
-/Dayi-Plan-iOS-Rebuild/build/
-/Dayi-Plan-iOS-Rebuild/*.userdb/
-/Dayi-Plan-iOS-Rebuild/installation.yaml
-/Dayi-Plan-iOS-Rebuild/user.yaml
-/Dayi-Plan-iOS-Rebuild/sync/
