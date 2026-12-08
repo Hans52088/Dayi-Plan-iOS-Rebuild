@@ -11,6 +11,8 @@
 
 ## 安裝到元書
 
+使用元書內建的「方案集」和「皮膚集」時，可參考[元書導入大易的圖文安裝指南](web/guide/index.html)。下載專案後，用瀏覽器開啟該頁。
+
 1. [下載Dayi-Plan-iOS重製版本主程式 安裝 ZIP](install/Dayi-Plan-iOS-Rebuild-1203.zip?raw=1)，將檔案存到 iPhone 的「檔案」App。
 2. 開啟元書的「輸入方案」，從右上角 `⋯` 選「匯入方案」，選擇 ZIP。
 3. 回到「輸入方案」的 `⋯` 選「方案目錄切換」，選 `Dayi-Plan-iOS-Rebuild-1203`，再啟用你要使用的「大易四碼」方案或「Easy English」。
